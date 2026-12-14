@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- 실습 일지 (자료 = data.js 의 「실습일지」 · _새칸_틀.html 을 복사해 만든 칸) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실습 일지</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body data-slug="journal">
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="shell.js"></script>
+<script>
+Shell.boot('실습 일지', '오늘 한 것 · 막힌 것 · 다음에 할 것. 하루 세 줄이면 됩니다.', function (app) {
+  var S = Shell, esc = S.esc, h = '';
+  var list = (WB.실습일지 || []).slice().sort(function (a, b) { return a.날짜 < b.날짜 ? 1 : a.날짜 > b.날짜 ? -1 : 0; });
+  var mine = list.filter(function (x) { return !x.예시; }); /* 예시는 세지 않는다 */
+  var last = mine[0];
+
+  h += '<div class="grid stats">' +
+    S.stat('적은 날', mine.length, '일', '예시는 세지 않습니다') +
+    S.stat('막힌 것이 있던 날', mine.filter(function (x) { return x.막힌것; }).length, '일', '선생님께 여쭤볼 거리', 'accent') + '</div>';
+
+  h += S.card('다음에 할 것', last && last.다음 ? '<p style="margin:0">' + esc(last.다음) + '<br><span class="legend">' + esc(last.날짜) + '에 적음</span></p>' : '<div class="empty">오늘 일지를 적으면 다음에 할 것이 여기 나옵니다.</div>');
+
+  h += S.card('날마다', list.length ? '<table><tr><th style="width:110px">날짜</th><th>오늘 한 것</th><th>막힌 것</th><th>다음에 할 것</th></tr>' +
+    list.map(function (x) { return '<tr><td>' + esc(x.날짜) + (x.예시 ? '<br>' + S.tag('ex', '예시') : '') + '</td><td>' + esc(x.한것) + '</td><td>' + esc(x.막힌것 || '—') + '</td><td>' + esc(x.다음 || '—') + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">아직 적은 날이 없습니다.</div>');
+
+  h += '<div class="tip"><b>적는 법</b> — 클로드 코드에게 이렇게 말합니다. 없는 것은 빼도 됩니다.<br>「실습 일지에 오늘 것 넣어 줘. 한 것은 ○○, 막힌 것은 ○○, 다음에 할 것은 ○○」</div>';
+  app.innerHTML = h;
+});
+</script>
+</body>
+</html>

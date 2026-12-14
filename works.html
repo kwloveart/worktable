@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- [AI 생성 초안 - 검토 전] 내 작업대 예시 — 만든 가구 (자료 = data.js 의 「만든가구」, 사진 = 사진 폴더) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>만든 가구</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body data-slug="works">
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="shell.js"></script>
+<script src="store.js"></script>
+<script src="popup.js"></script>
+<script>
+Shell.boot('만든 가구', '내가 만든 가구 · 나무 · 걸린 시간 · 어려웠던 것. 4회차 홈페이지의 재료가 됩니다.', function (app) {
+  Popup.wire(app, draw, add);
+
+  /* 「＋ 만든 가구 남기기」 */
+  function add() {
+    Popup.open({
+      제목: '만든 가구 남기기', 설명: '이름과 끝난 날만 있어도 됩니다.',
+      칸: [
+        { key: '이름', 이름: '가구 이름', 예: '원목 트레이', 꼭: true },
+        { key: '나무', 이름: '나무', 예: '오크' },
+        { key: '끝난날', 이름: '끝난 날', type: 'date', 값: Store.iso(new Date()), 꼭: true },
+        { key: '걸린시간', 이름: '걸린 시간', 예: '6시간' },
+        { key: '어려웠던것', 이름: '어려웠던 것', 예: '손잡이 홈 깊이를 맞추기' },
+        { key: '사진', 이름: '사진 파일 이름', 예: '트레이.jpg', 도움: '먼저 사진을 「사진」 폴더에 넣고, 파일 이름만 적습니다.' }
+      ],
+      저장: function (v) {
+        if (v.사진 && v.사진.indexOf('/') < 0) v.사진 = '사진/' + v.사진;
+        return Store.add('만든가구', v).then(function () { return Store.open(draw); });
+      }
+    });
+  }
+
+  function draw() {
+  var D = WB, S = Shell, esc = S.esc, top = Store.notice() + Popup.button('＋ 만든 가구 남기기');
+  var list = D.만든가구.slice().sort(function (a, b) { return a.끝난날 < b.끝난날 ? 1 : -1; });
+  if (!list.length) { app.innerHTML = top + '<div class="card">아직 적은 가구가 없습니다. 위 단추를 눌러 하나를 남기십시오.</div>'; return; }
+  var h = top + '<div class="grid">' + list.map(function (g) {
+    var ph = g.사진 ? '<img class="photo" src="' + esc(g.사진) + '" alt="' + esc(g.이름) + '">' : '<div class="photo">사진 자리<br>「사진」 폴더에 넣고 data.js 에 파일 이름을 적으면 나옵니다</div>';
+    return '<div class="card">' + ph + '<h2 style="margin-top:10px">' + esc(g.이름) + Popup.mark(g) + '</h2><table><tr><td style="width:34%">나무</td><td>' + esc(g.나무) + '</td></tr><tr><td>끝난 날</td><td>' + esc(g.끝난날) + '</td></tr><tr><td>걸린 시간</td><td>' + esc(g.걸린시간) + '</td></tr><tr><td>어려웠던 것</td><td>' + esc(g.어려웠던것) + '</td></tr></table></div>';
+  }).join('') + '</div>';
+  h += '<div class="tip">「어려웠던 것」이 소개글의 가장 좋은 재료입니다. 3회차에 사진 한 장이면 소개글이 나오는 나만의 스킬을 만듭니다.</div>';
+  app.innerHTML = h;
+  }
+});
+</script>
+</body>
+</html>

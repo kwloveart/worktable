@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- 공구 목록 (자료 = data.js 의 「공구목록」 · _새칸_틀.html 을 복사해 만든 칸) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공구 목록</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body data-slug="tools">
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="shell.js"></script>
+<script>
+Shell.boot('공구 목록', '가진 공구 · 살 공구 · 날 간 날. 날 간 지 며칠 됐는지는 화면이 셉니다.', function (app) {
+  var S = Shell, esc = S.esc, h = '';
+  var all = WB.공구목록 || [];
+  var have = all.filter(function (t) { return t.상태 !== '살 것'; });
+  var want = all.filter(function (t) { return t.상태 === '살 것'; });
+  var real = function (a) { return a.filter(function (t) { return !t.예시; }).length; }; /* 예시는 세지 않는다 */
+  var ex = function (t) { return t.예시 ? ' ' + S.tag('ex', '예시') : ''; };
+  /* 날 간 지 며칠 — 날짜만 적으면 오늘 기준으로 센다 */
+  var ago = function (d) {
+    if (!d) return '—';
+    var n = -S.dday(d).n;
+    return esc(d) + '<br><span class="legend">' + (n === 0 ? '오늘' : n > 0 ? n + '일 전' : '날짜 확인') + '</span>';
+  };
+
+  h += '<div class="grid stats">' +
+    S.stat('가진 공구', real(have), '개', '예시는 세지 않습니다') +
+    S.stat('살 공구', real(want), '개', '급한 것부터 위에 적습니다', 'accent') + '</div>';
+
+  h += S.card('가진 공구', have.length ? '<table><tr><th>공구</th><th style="width:130px">날 간 날</th><th>메모</th></tr>' +
+    have.map(function (t) { return '<tr><td>' + esc(t.이름) + ex(t) + '</td><td>' + ago(t.날간날) + '</td><td>' + esc(t.메모 || '—') + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">아직 적은 공구가 없습니다.</div>');
+
+  h += S.card('살 공구', want.length ? '<table><tr><th>공구</th><th>왜 필요한가</th></tr>' +
+    want.map(function (t) { return '<tr><td>' + esc(t.이름) + ex(t) + '</td><td>' + esc(t.메모 || '—') + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">살 공구가 없습니다.</div>');
+
+  h += '<div class="tip"><b>적는 법</b> — 클로드 코드에게 이렇게 말합니다.<br>「공구 목록에 ○○ 넣어 줘」 · 「살 공구에 ○○ 넣어 줘. 이유는 ○○」 · 「오늘 ○○ 날 갈았어」 · 「○○ 샀어」</div>';
+  app.innerHTML = h;
+});
+</script>
+</body>
+</html>
