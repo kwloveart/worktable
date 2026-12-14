@@ -84,7 +84,7 @@
     document.body.innerHTML = '<div class="layout"><aside class="sidebar">' + rail + panel + '</aside><div class="main">' +
       '<div class="topbar"><button class="back" type="button" onclick="history.back()">‹ 뒤로</button><div class="right"><span>' + esc(D.주인.이름) + '</span><button class="btn-fix" type="button" id="fixbtn">이 화면 고치고 싶어요</button></div></div>' + fix +
       '<div class="content"><div class="ph"><div>' + crumb + '<h1>' + esc(title) + '</h1><p>' + sub + '</p></div></div><div id="app"></div>' +
-      '<div class="foot">🔒 이 작업대는 내 컴퓨터에만 있습니다. 학원에 오지 않고, 강사도 보지 않습니다. · 자료 = data.js · 칸 목록 = map.js · 모양은 바오밥 작업대를 본떴습니다 · [AI 생성 초안 - 검토 전]</div></div></div></div>';
+      '<div class="foot">🌐 이 작업대는 인터넷에 공개되어 누구나 볼 수 있습니다. 진짜 금액 · 손님 정보 · 비밀번호는 적지 않습니다. · 자료 = data.js · 칸 목록 = map.js · 모양은 바오밥 작업대를 본떴습니다 · [AI 생성 초안 - 검토 전]</div></div></div></div>';
 
     /* 영역 띠 — 누르면 옆 칸에 그 영역의 화면 목록(화면을 옮기지 않는다) */
     Array.prototype.forEach.call(document.querySelectorAll('.rail button'), function (b) {

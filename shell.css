@@ -126,4 +126,9 @@ code{background:#fff;border:1px solid var(--edge);border-radius:4px;padding:0 5p
   .ph h1{font-size:24px}
 }
 .card > h2{margin-bottom:10px}
+/* 폰 — 표 칸을 좁히고, 그래도 넘치면 카드 안에서 옆으로 밀어 봅니다 */
+@media(max-width:520px){
+  .card{overflow-x:auto;padding:16px 14px}
+  .card th,.card td{padding:8px 6px;font-size:13px}
+}
 .grid.stats{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
