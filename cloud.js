@@ -1,5 +1,5 @@
 /* 공용 창고(수파베이스) 잇기 — 내 홈페이지 글과 홈페이지 문의.
- * ★아래 키는 공개 키라 보여도 됩니다. 손님 문의는 로그인한 주인만 읽습니다(창고 규칙 RLS).
+ * ★아래 키는 공개 키라 보여도 됩니다. 지금은 샘플이라 문의함을 로그인 없이 씁니다. 손님 연락처만 로그인한 주인이 봅니다(창고 규칙 RLS).
  * ★비밀 키(sb_secret_…)와 비밀번호는 여기에 절대 적지 않습니다.
  * link.js · shell.js 뒤에 부릅니다. 문의함 · 견적은 예전처럼 HG.inbox / HG.setInquiry / HG.removeInquiry 만 부르면 됩니다.
  */
@@ -22,14 +22,14 @@
     return refreshing;
   }
   function api(method, path, body, prefer) {
-    return token().then(function (t) {
-      return fetch(U + '/rest/v1/' + path, { method: method, keepalive: method !== 'GET', headers: { apikey: K, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', Prefer: prefer || 'return=representation' }, body: body ? JSON.stringify(body) : undefined });
+    return (ses() ? token() : Promise.resolve('')).then(function (t) {
+      return fetch(U + '/rest/v1/' + path, { method: method, keepalive: method !== 'GET', headers: Object.assign({ apikey: K, 'Content-Type': 'application/json', Prefer: prefer || 'return=representation' }, t ? { Authorization: 'Bearer ' + t } : {}), body: body ? JSON.stringify(body) : undefined });
     }).then(function (r) { if (!r.ok) throw new Error('창고가 받지 않았습니다(' + r.status + ')'); return r.status === 204 ? [] : r.json(); });
   }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function when(s) { var d = new Date(s); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
   function fail(e) { alert('문의를 고치지 못했습니다. ' + e.message); }
-  function patch(id) { clearTimeout(timers[id]); var b = pend[id]; delete pend[id]; if (b) api('PATCH', 'inquiries?id=eq.' + id, b).then(function (a) { if (!a.length) throw new Error('주인 이메일로 로그인했는지 확인해 주세요'); }).catch(fail); }
+  function patch(id) { clearTimeout(timers[id]); var b = pend[id]; delete pend[id]; if (b) api('PATCH', 'inquiries?id=eq.' + id + '&select=id', b).then(function (a) { if (!a.length) throw new Error('문의를 찾지 못했습니다'); }).catch(fail); }
 
   var H = root.HG, base = H && { inbox: H.inbox, set: H.setInquiry, del: H.removeInquiry };
   if (H) {
@@ -46,7 +46,8 @@
     };
     H.removeInquiry = function (id) {
       if (!UUID.test(id)) return base.del(id);
-      return api('DELETE', 'inquiries?id=eq.' + id).then(function (a) { if (!a.length) throw new Error('지워진 문의가 없습니다'); rows = rows.filter(function (x) { return x.id !== id; }); });
+      /* 로그인 전에는 아주 지우지 않고 「지움」으로 감춘다 — 누가 눌러도 되살릴 수 있게 */
+      return (ses() ? api('DELETE', 'inquiries?id=eq.' + id + '&select=id') : api('PATCH', 'inquiries?id=eq.' + id + '&select=id', { stage: '지움' })).then(function (a) { if (!a.length) throw new Error('지워진 문의가 없습니다'); rows = rows.filter(function (x) { return x.id !== id; }); });
     };
     root.addEventListener('pagehide', function () { Object.keys(pend).forEach(patch); });
   }
@@ -55,8 +56,8 @@
     isCloud: function (id) { return UUID.test(id); },
     who: function () { var s = ses(); return s && s.e; },
     pull: function () {
-      return api('GET', 'inquiries?select=*&order=created_at.desc&limit=500').then(function (a) {
-        rows = a.map(function (r) { return { id: r.id, 이름: r.name, 연락처: r.contact, 종류: r.kind, 동네: r.area, 내용: r.body, 어디서: '내 홈페이지', 받은때: when(r.created_at), 상태: r.stage, 현장: r.site || {}, 견적: r.quote_id }; });
+      return api('GET', 'inquiries?select=id,created_at,name,kind,area,body,stage,site,quote_id' + (ses() ? ',contact' : '') + '&stage=neq.' + encodeURIComponent('지움') + '&order=created_at.desc&limit=500').then(function (a) {
+        rows = a.map(function (r) { return { id: r.id, 이름: r.name, 연락처: r.contact || '연락처 가림', 종류: r.kind, 동네: r.area, 내용: r.body, 어디서: '내 홈페이지', 받은때: when(r.created_at), 상태: r.stage, 현장: r.site || {}, 견적: r.quote_id }; });
         return rows;
       });
     },

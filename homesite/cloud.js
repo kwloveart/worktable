@@ -1,5 +1,5 @@
 /* 홈페이지 ↔ 작업대 잇기. 글은 작업대 「내 홈페이지」에서 고친 것을 읽고, 문의는 작업대 「문의함」으로 보낸다.
-   아래 키는 공개 키다. 손님은 문의를 넣기만 할 수 있고 읽지 못한다(창고 규칙 RLS). */
+   아래 키는 공개 키다. 지금은 샘플이라 문의 내용은 누구나 읽을 수 있고, 연락처만 주인이 읽는다(창고 규칙 RLS). */
 (() => {
   const U = 'https://yaqzijredkyiyeabmzkf.supabase.co/rest/v1/', K = 'sb_publishable_OKvNE17bVpgJK7ZRY3kQzw_lU3i5NQt';
   const box = document.getElementById('ask'), band = document.getElementById('contact'), say = document.getElementById('asksay');

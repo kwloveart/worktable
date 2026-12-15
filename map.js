@@ -45,8 +45,8 @@ window.MAP = {
         what: '깃허브 · Vercel · 수파베이스 — 가입한 이메일과 날짜만(비밀번호는 적지 않음)' }
     ] },
     { key: 'out', title: '밖으로', short: '밖으로', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', cells: [
-      { slug: 'homepage', label: '내 홈페이지', icon: '🌐', href: 'homepage.html', status: 'done', usage: 'live', fill: 'auto', session: 3,
-        what: '인터넷에 올린 내 홈페이지 열기 · 글 고치기 · 문의 받기 켜고 끄기' },
+      { slug: 'homepage', label: '내 홈페이지', icon: '🌐', href: 'https://kwloveart-home.vercel.app', status: 'done', usage: 'live', fill: 'auto', session: 3,
+        what: '인터넷에 올린 내 홈페이지로 바로 가기' },
       { slug: 'admin', label: '한집 관리자', icon: '🔧', href: '../견본_마법_관리자앱.html', status: 'done', usage: 'live', fill: 'auto', session: 6,
         what: '한집 관리자용 앱(나 · 작업 폰) — 오늘 할 일 · 공정 상태 · 손님 요청 답 · 제작 사진 · 작업 일지. 바꾼 것이 손님 앱에 바로 보임' },
       { slug: 'app', label: '한집 손님', icon: '📱', href: '../견본_마법_손님앱.html', status: 'done', usage: 'live', fill: 'auto', session: 6,

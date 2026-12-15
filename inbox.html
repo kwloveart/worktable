@@ -99,22 +99,21 @@ Shell.boot('문의함', '내 홈페이지 「문의하기」로 들어온 문의
           '</div></div></details></div>';
       }).join('') + '</div>';
     }
-    h += '<div class="tip">홈페이지에서 온 문의는 공용 창고에 쌓이고 <b>로그인한 주인만</b> 봅니다. 「견본」과 만든 견적서는 이 브라우저 안에만 있습니다. 바오밥 작업대는 이 단계(신규 → 연락 → 방문·실측 → 견적 → 수주 · 보류)와 「하루 넘게 방치」 경고를 이미 갖고 있습니다.</div>';
+    h += '<div class="tip">홈페이지에서 온 문의는 공용 창고에 쌓입니다. 지금은 샘플이라 <b>이 주소를 아는 사람은 누구나</b> 문의와 현장 확인표를 보고 고칠 수 있습니다. 손님 연락처만 주인 로그인 뒤에 보입니다. 「견본」과 만든 견적서는 이 브라우저 안에만 있습니다. 바오밥 작업대는 이 단계(신규 → 연락 → 방문·실측 → 견적 → 수주 · 보류)와 「하루 넘게 방치」 경고를 이미 갖고 있습니다.</div>';
     h = '<div class="lesson">📘 이 화면은 <b>수업 5회차 ② 문의 한 건</b>에서 만듭니다 → <a href="../session5.html#문의" target="_blank" rel="noopener"><b>수업안내문 열기</b></a></div>' + h;
     h += '<div class="tip">견본 문의(「견본」 표시)는 수업 안내문의 단추가 같은 장면을 보여 주려고 넣어 둔 것입니다. 상태를 바꾸거나 지워서 모양이 달라졌으면 <a href="#" id="resetDemo"><b>견본 처음 모양으로 되돌리기</b></a></div>';
     h = '<div id="own"></div>' + h;
     app.innerHTML = h; own();
     scene();
   }
-  /* 주인 로그인 — 로그인하면 홈페이지에서 온 문의를 불러온다 */
+  /* 홈페이지에서 온 문의를 불러온다. 연락처만 주인 로그인 뒤에 보인다 */
   var said = '';
   function load() { said = '불러오는 중입니다.'; draw(); Cloud.pull().then(function (a) { said = '홈페이지 문의 ' + a.length + '건을 불러왔습니다.'; }, function (e) { said = e.message; }).then(draw); }
   function own() {
     var o = document.getElementById('own');
-    if (!Cloud.who()) { Cloud.login(o, load); return; }
-    o.innerHTML = '<div class="tip" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:0"><span style="flex:1" role="status">' + esc(said) + '</span><button class="b" id="again">새로 불러오기</button><button class="b" id="out">로그아웃</button></div>';
+    o.innerHTML = '<div class="tip" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:0"><span style="flex:1" role="status">' + esc(said) + '</span><button class="b" id="again">새로 불러오기</button><button class="b" id="out">' + (Cloud.who() ? '로그아웃' : '연락처 보기(주인 로그인)') + '</button></div>';
     document.getElementById('again').onclick = load;
-    document.getElementById('out').onclick = function () { Cloud.logout().then(draw); };
+    document.getElementById('out').onclick = function () { if (Cloud.who()) Cloud.logout().then(load); else Cloud.login(o, load); };
   }
   /* 안내문 단추가 오는 곳 — 주소 끝 #문의아이디 (또는 #문의아이디/reply · #문의아이디/site) 로 그 카드를 비추고 펼친다 */
   function scene() {
@@ -148,9 +147,9 @@ Shell.boot('문의함', '내 홈페이지 「문의하기」로 들어온 문의
       HG.setInquiry(x.id, { 상태: '견적 작성 중', 견적: nq.id });
       location.href = 'quote.html#' + nq.id;
     }
-    if (d && confirm(Cloud.isCloud(d) ? '이 문의를 지울까요? 창고에서 아주 지워지고 되돌릴 수 없습니다.' : '이 문의를 지울까요? (이 브라우저에서만 지워집니다)')) Promise.resolve(HG.removeInquiry(d)).then(draw, function (x) { alert('지우지 못했습니다. ' + x.message); });
+    if (d && confirm(Cloud.isCloud(d) ? (Cloud.who() ? '이 문의를 지울까요? 창고에서 아주 지워지고 되돌릴 수 없습니다.' : '이 문의를 목록에서 지울까요?') : '이 문의를 지울까요? (이 브라우저에서만 지워집니다)')) Promise.resolve(HG.removeInquiry(d)).then(draw, function (x) { alert('지우지 못했습니다. ' + x.message); });
   });
-  if (Cloud.who()) load(); else draw();
+  load();
   window.addEventListener('storage', function (e) { if (e.key === 'mabeop.inbox') draw(); });
 });
 </script>
