@@ -45,8 +45,8 @@ window.MAP = {
         what: '깃허브 · Vercel · 수파베이스 — 가입한 이메일과 날짜만(비밀번호는 적지 않음)' }
     ] },
     { key: 'out', title: '밖으로', short: '밖으로', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', cells: [
-      { slug: 'homepage', label: '내 홈페이지', icon: '🌐', href: 'https://ai.baobabgroup.kr/mabeop-demo', status: 'done', usage: 'live', fill: 'auto', session: 3,
-        what: '내 계정으로 올린 홈페이지 — 「만든 가구」가 실적으로 저절로 실림' },
+      { slug: 'homepage', label: '내 홈페이지', icon: '🌐', href: 'homepage.html', status: 'done', usage: 'live', fill: 'auto', session: 3,
+        what: '인터넷에 올린 내 홈페이지 열기 · 글 고치기 · 문의 받기 켜고 끄기' },
       { slug: 'admin', label: '한집 관리자', icon: '🔧', href: '../견본_마법_관리자앱.html', status: 'done', usage: 'live', fill: 'auto', session: 6,
         what: '한집 관리자용 앱(나 · 작업 폰) — 오늘 할 일 · 공정 상태 · 손님 요청 답 · 제작 사진 · 작업 일지. 바꾼 것이 손님 앱에 바로 보임' },
       { slug: 'app', label: '한집 손님', icon: '📱', href: '../견본_마법_손님앱.html', status: 'done', usage: 'live', fill: 'auto', session: 6,
@@ -56,7 +56,7 @@ window.MAP = {
       { slug: 'mail', label: '일 메일', icon: '✉️', href: 'mail.html', status: 'done', usage: 'live', fill: 'auto', session: 2,
         what: '지메일에서 일 메일만 골라 온 사본 — 문의는 문의함으로 · 날짜는 챙길 날짜로 · 단가는 견적으로 (2회차에 연결)' },
       { slug: 'inbox', label: '문의함', icon: '📨', href: 'inbox.html', status: 'done', usage: 'live', fill: 'auto', session: 5,
-        what: '홈페이지 「견적 요청」으로 들어온 문의 — 단계 · 답장 초안 · 현장 확인표 · 하루 넘게 방치 경고. 지금은 맛보기(이 브라우저), 수파베이스에서 가져오는 법은 3 · 4회차'},
+        what: '홈페이지 「견적 요청」으로 들어온 문의 — 단계 · 답장 초안 · 현장 확인표 · 하루 넘게 방치 경고. 로그인하면 손님이 휴대폰에서 보낸 것도 보임'},
     ] },
     { key: 'money', title: '돈', short: '돈', icon: 'M3 7h18v12H3zM3 11h18M7 15h3', cells: [
       { slug: 'money', label: '돈 칸', icon: '💰', href: 'money.html', status: 'done', usage: 'live', fill: 'hand', session: 7,

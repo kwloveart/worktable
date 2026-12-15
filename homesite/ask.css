@@ -1,0 +1,17 @@
+#contact{scroll-margin-top:110px}
+.band#contact{height:auto;padding-bottom:60px}
+#notice{background:#f3efe9;color:#222;text-align:center;padding:13px 24px;font:400 15px/1.7 var(--sa)}
+#notice[hidden],#ask[hidden]{display:none}
+#ask{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;max-width:760px;margin:0 auto;padding:36px 30px 0;font:400 15px/1.7 var(--sa);color:#222}
+#ask label{display:block}
+#ask .w{grid-column:1/-1}
+#ask input:not([type=checkbox]),#ask select,#ask textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;border:1px solid #bdb6ad;border-radius:1px;background:#fff;color:#222;font:400 16px/1.5 var(--sa)}
+#ask textarea{min-height:130px;resize:vertical}
+#ask :focus-visible{outline:2px solid var(--ol);outline-offset:2px}
+#ask .ck{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+#ask .ck input{flex:none;width:20px;height:20px;margin:2px 0 0}
+#ask button{justify-self:start;min-width:170px;min-height:50px;border:0;border-radius:1px;background:var(--ol);color:#fff;font:700 14px/1 var(--sa);letter-spacing:.08em;cursor:pointer}
+#ask button:disabled{opacity:.6}
+#asksay{margin:0;min-height:1.7em}
+#ask .hp{position:absolute;left:-9999px}
+@media(max-width:640px){#ask{grid-template-columns:1fr;padding:30px 24px 0}#ask button{width:100%}}
