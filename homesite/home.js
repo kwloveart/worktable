@@ -1,0 +1,2 @@
+const T=$('.track'),S=[...T.children];let i=0;const go=d=>{const step=S[1].offsetLeft-S[0].offsetLeft,show=innerWidth>991?3:1,n=S.length-show+1;i=(i+d+n)%n;T.style.transform=`translateX(${-i*step}px)`};
+$('.pv').onclick=()=>go(-1);$('.nx').onclick=()=>go(1);addEventListener('resize',()=>go(0));

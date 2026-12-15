@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="고양이">
+  <g stroke="#1F3B30" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#F2A65A" d="M9 31 L10.5 8.5 Q11 5.5 13.6 7.3 L26 16 Q32 14.8 38 16 L50.4 7.3 Q53 5.5 53.5 8.5 L55 31 Q58 37 57 42 Q53.5 58 32 58 Q10.5 58 7 42 Q6 37 9 31 Z"/>
+    <path fill="none" stroke="#C9752B" stroke-width="3.2" d="M32 18.5 V25 M25.5 20 L26.5 24.5 M38.5 20 L37.5 24.5"/>
+  </g>
+  <path fill="#F9C9C0" d="M14 12.5 L21.5 18 Q16.5 20.5 13.6 24.5 Z M50 12.5 L42.5 18 Q47.5 20.5 50.4 24.5 Z"/>
+  <ellipse cx="32" cy="46.5" rx="12" ry="8.5" fill="#FFF6EA"/>
+  <circle cx="20.5" cy="36" r="4.6" fill="#1F3B30"/><circle cx="43.5" cy="36" r="4.6" fill="#1F3B30"/>
+  <circle cx="22.1" cy="34.3" r="1.6" fill="#fff"/><circle cx="45.1" cy="34.3" r="1.6" fill="#fff"/>
+  <ellipse cx="14" cy="43.5" rx="3.6" ry="2.3" fill="#F58F7C" opacity=".75"/><ellipse cx="50" cy="43.5" rx="3.6" ry="2.3" fill="#F58F7C" opacity=".75"/>
+  <path fill="#E0705F" d="M29 41 H35 Q36 41 35.3 42 L32.7 44.8 Q32 45.4 31.3 44.8 L28.7 42 Q28 41 29 41 Z"/>
+  <path fill="none" stroke="#1F3B30" stroke-width="2.2" stroke-linecap="round" d="M32 45.5 Q31.5 49.5 27 49 M32 45.5 Q32.5 49.5 37 49"/>
+</svg>

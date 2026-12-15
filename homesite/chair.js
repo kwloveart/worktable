@@ -1,0 +1,7 @@
+/* 의자: 세 면짜리 나무토막을 비스듬히 그린다 */
+const P=(x,y,z)=>[(150+(x-y)*.95).toFixed(1),(176+(x+y)*.5-z).toFixed(1)].join(),poly=(p,a)=>`<polygon points="${p.join(' ')}" ${a}/>`;
+const box=([x,y,z,w,d,h],g)=>{const f=[[P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)],[P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h)],[P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h)]];
+ return g?f.map(p=>poly(p,'class="ghost"')).join(''):f.map((p,i)=>poly(p,`fill="${(x>98||h===3?['#6e4220','#5a3418','#4a2a12']:['#e3c193','#c98a4b','#a8683a'])[i]}" stroke="#7d461b" stroke-width=".6" stroke-linejoin="round"`)).join('')};
+const W=14,B=96,leg=(x,y)=>[[x,y,0,W,W,112]],BOX=[leg(0,0),leg(B,0),leg(0,B),leg(B,B),[[0,W,74,10,B-W,18]],[[W,0,74,B-W,10,18]],[[B+2,W,40,10,B-W,16]],[[W,B+2,40,B-W,10,16]],[[-8,-8,112,126,126,13]],[[3,3,125,8,8,3],[99,3,125,8,8,3],[3,99,125,8,8,3],[99,99,125,8,8,3]]];
+const ORDER=[0,4,5,1,2,6,7,3,8,9];
+const stool=()=>`<svg viewBox="20 24 260 278" role="img" aria-label="답이 쌓일수록 완성되는 나무 의자"><ellipse cx="150" cy="284" rx="112" ry="14" fill="#251e1c" opacity=".07"/>${ORDER.map(i=>BOX[i].map(b=>box(b,1)).join('')).join('')}${ORDER.map(i=>`<g class="part" data-p="${i}">${BOX[i].map(b=>box(b)).join('')}</g>`).join('')}</svg>`;
