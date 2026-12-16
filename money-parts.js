@@ -90,7 +90,7 @@
   function tools() { return local('tools', MD.공구); }
   function toolRow(t) {
     var y = Math.max(1, Number(t.햇수) || 1), buy = Number(t.산값) || 0, perY = buy / y, perM = perY / 12;
-    var used = t.산날 ? Math.max(0, (TODAY.getFullYear() - d0(t.산날).getFullYear()) * 12 + TODAY.getMonth() - d0(t.산날).getMonth()) : 0;
+    var used = t.산날 && !isNaN(d0(t.산날)) ? Math.max(0, (TODAY.getFullYear() - d0(t.산날).getFullYear()) * 12 + TODAY.getMonth() - d0(t.산날).getMonth()) : 0;
     var gone = Math.min(buy, perM * used);
     return { 한해: perY, 한달: perM, 지난달수: used, 닳은값: gone, 남은값: buy - gone };
   }
@@ -106,7 +106,7 @@
       var tot = j.공급가 * 1.1;
       j.대금.forEach(function (p, i) {
         var key = j.id + i, got = p.받은날 || paid[key] || '';
-        rows.push({ key: key, 손님: j.손님, 공사: j.공사, 때: p.때, 금액: Math.round(tot * p.비율 / 100), 약속: p.약속, 받은날: got });
+        rows.push({ key: key, 손님: j.손님, 공사: j.공사, 때: p.때, 금액: Math.round(tot * p.비율 / 100), 약속: p.약속, 받은날: got, 표시: !p.받은날 && !!paid[key] });
       });
     });
     try {
@@ -116,7 +116,7 @@
         (cond.지급 || []).forEach(function (p, i) {
           var key = 'C' + i, amt = Math.round(tt * p.비율 / 100), due = i === 0 ? (q.계약.서명 ? q.계약.서명.시각.slice(0, 10) : MD.기준일) : (cond.완공일 || '');
           var got = (inp[i] && inp[i].날짜) || paid[key] || '';
-          rows.push({ key: key, 손님: q.손님, 공사: q.공사 || '가벽', 때: p.때.replace(/\(.*\)/, '').replace('계약할 때', '계약금').replace('설치를 끝내고 함께 확인한 날', '잔금'), 금액: amt, 약속: due, 받은날: got, 견적: true });
+          rows.push({ key: key, 손님: q.손님, 공사: q.공사 || '가벽', 때: p.때.replace(/\(.*\)/, '').replace('계약할 때', '계약금').replace('설치를 끝내고 함께 확인한 날', '잔금'), 금액: amt, 약속: due, 받은날: got, 견적: true, 표시: !(inp[i] && inp[i].날짜) && !!paid[key] });
         });
       }
     } catch (e) {}
@@ -125,6 +125,11 @@
       r.상태 = r.받은날 ? '받음' : (r.늦음 > 0 ? '늦음' : '기다림');
     });
     return rows;
+  }
+  /* 통장 — 화면에서 「받음 표시」한 돈은 사업 통장에 들어온 것으로 센다(받을 돈에서 빠진 만큼 늘어야 맞다) */
+  function banks() {
+    var got = sum(receivables().filter(function (r) { return r.표시; }), function (r) { return r.금액; });
+    return MD.통장.map(function (b, i) { return i ? b : Object.assign({}, b, { 잔액: b.잔액 + got }); });
   }
   function openRecv() { return receivables().filter(function (r) { return r.상태 !== '받음'; }); }
 
@@ -181,7 +186,7 @@
       if (!noIn) items.push({ 날: day, 무엇: r.손님 + ' ' + r.때 + (r.늦음 > 0 ? ' (' + r.늦음 + '일 늦음 → 오늘 받는다고 가정)' : ''), 들어옴: r.금액, 나감: 0, 갈래: '받을 돈' });
     });
     items.sort(function (a, b) { return a.날 < b.날 ? -1 : a.날 > b.날 ? 1 : b.들어옴 - a.들어옴; });
-    var bal = MD.통장[0].잔액, low = { 잔액: bal, 날: MD.기준일 };
+    var bal = banks()[0].잔액, low = { 잔액: bal, 날: MD.기준일 };
     items.forEach(function (it) { bal += it.들어옴 - it.나감; it.잔액 = bal; if (bal < low.잔액) low = { 잔액: bal, 날: it.날 }; });
     return { 줄: items, 끝: bal, 최저: low };
   }
@@ -190,7 +195,7 @@
     return sum(flow(true).줄.filter(function (i) { return d0(i.날) <= end; }), function (i) { return i.나감; });
   }
   function balanceSheet() {
-    var cash = sum(MD.통장, function (b) { return b.잔액; }), recv = sum(openRecv(), function (r) { return r.금액; }), tl = sum(tools(), function (t) { return toolRow(t).남은값; });
+    var cash = sum(banks(), function (b) { return b.잔액; }), recv = sum(openRecv(), function (r) { return r.금액; }), tl = sum(tools(), function (t) { return toolRow(t).남은값; });
     var card = cardTotal(), inst = sum(MD.할부잔액, function (h) { return h.금액; }), vt = Math.max(0, vat().낼);
     var A = [{ 이름: '통장 네 개', 값: cash, 용어: '현금 및 예금', href: 'cash.html#three' }, { 이름: '받을 돈', 값: recv, 용어: '매출채권', href: 'receive.html' }, { 이름: '공구 · 트럭(닳고 남은 값)', 값: tl, 용어: '유형자산(감가상각 뒤)', href: 'pl.html#dep' }];
     var L = [{ 이름: '11월 카드값(12/14 나감)', 값: card, 용어: '미지급금', href: 'cash.html#flow' }, { 이름: '할부 남은 돈', 값: inst, 용어: '미지급금(장기)', href: 'cash.html#flow' }, { 이름: '목재상 외상', 값: MD.외상, 용어: '외상매입금', href: 'cash.html#flow' }, { 이름: '1/25에 낼 부가세', 값: vt, 용어: '부가세예수금(순액)', href: 'vat.html' }];
@@ -207,7 +212,7 @@
     var op = sum(js, function (j) { return j.영업이익; });
     return '<section class="card" id="subs"><div class="ch"><h2>돈 한눈에 <small>바오밥 작업대 「경영 · 자금」 첫 화면처럼 — 누르면 그 칸으로</small></h2></div>' +
       '<div class="grid stats">' +
-      stat('오늘 사업 통장', man(MD.통장[0].잔액), '원', '자금일보 ›', '', 'cash.html#three') +
+      stat('오늘 사업 통장', man(banks()[0].잔액), '원', '자금일보 ›', '', 'cash.html#three') +
       stat('이번 주 나갈 돈', man(weekOut()), '원', '카드값 · 할부 · 원천세 ›', '', 'cash.html#flow') +
       stat('받을 돈', man(sum(rc, function (r) { return r.금액; })), '원', late.length ? '늦은 돈 ' + late.length + '건 ›' : '늦은 돈 없음 ›', late.length ? 'warn' : '', 'receive.html') +
       stat('주문 이윤(영업이익)', man(op), '원', '주문 ' + js.length + '건 · 손익 ›', op < 0 ? 'warn' : 'accent', 'pl.html') +
@@ -220,7 +225,7 @@
 
   P.rule = function () {
     return '<section class="card" id="rule"><h2>통장 나누기 규칙 ' + S.tag('ex', '예시') + '</h2>' +
-      '<div class="acc">' + MD.통장.map(function (b, i) {
+      '<div class="acc">' + banks().map(function (b, i) {
         return '<div><b>' + ['🏗', '🧾', '🏠', '🛠'][i] + ' ' + esc(b.이름) + '</b><small>' + esc(b.뜻) + '</small><em>' + won(b.잔액) + '</em></div>';
       }).join('') + '</div>' +
       '<p class="flow">돈 길: 손님 잔금 → <b>사업</b> → (1/11) <b>부가세</b> · (정한 금액) <b>생활비</b> · (공구 닳는 값만큼) <b>공구 · 비상</b></p>' +
@@ -230,7 +235,7 @@
   P.three = function () {
     var rc = openRecv();
     return '<section class="card" id="three"><h2>매일 아침 숫자 셋 <small>자금일보 — 이 세 개면 충분</small></h2><div class="grid stats">' +
-      stat('오늘 사업 통장 잔액', W(MD.통장[0].잔액), '원', '통장 네 개 합 ' + man(sum(MD.통장, function (b) { return b.잔액; })) + '원') +
+      stat('오늘 사업 통장 잔액', W(banks()[0].잔액), '원', '통장 네 개 합 ' + man(sum(banks(), function (b) { return b.잔액; })) + '원') +
       stat('이번 주 나갈 돈', W(weekOut()), '원', md(MD.기준일) + '~7일 · 아래 돈 길', '', '#flow') +
       stat('받을 돈', W(sum(rc, function (r) { return r.금액; })), '원', rc.length + '건 · 받을 돈 칸 ›', rc.some(function (r) { return r.상태 === '늦음'; }) ? 'warn' : '', 'receive.html') +
       '</div>' +
@@ -248,7 +253,7 @@
     var o = app.querySelector('#flowOut'); if (!o) return;
     var noIn = app.querySelector('#noIn').checked, f = flow(noIn);
     o.innerHTML = '<table class="num"><tr><th>날</th><th>무엇</th><th>들어옴</th><th>나감</th><th>사업 통장</th></tr>' +
-      '<tr class="sub"><td>' + md(MD.기준일) + '</td><td>오늘 잔액</td><td></td><td></td><td>' + W(MD.통장[0].잔액) + '</td></tr>' +
+      '<tr class="sub"><td>' + md(MD.기준일) + '</td><td>오늘 잔액</td><td></td><td></td><td>' + W(banks()[0].잔액) + '</td></tr>' +
       f.줄.map(function (i) { return '<tr' + (i.잔액 < 0 ? ' class="neg"' : '') + '><td>' + md(i.날) + '</td><td>' + esc(i.무엇) + ' <span class="chip">' + esc(i.갈래) + '</span></td><td class="in">' + (i.들어옴 ? '+' + W(i.들어옴) : '') + '</td><td>' + (i.나감 ? '−' + W(i.나감) : '') + '</td><td>' + W(i.잔액) + '</td></tr>'; }).join('') +
       '</table><div class="' + (f.최저.잔액 < 0 ? 'alert' : 'tip') + '">가장 낮은 날 <b>' + md(f.최저.날) + ' · ' + won(f.최저.잔액) + '</b> · 1월 말 <b>' + won(f.끝) + '</b>. ' +
       (f.최저.잔액 < 0 ? '마이너스가 되기 전에 — 늦은 돈에 먼저 연락하고(<a href="receive.html#remind">받을 돈 칸 문자</a>), 생활비 옮기는 날 · 외상 갚는 날을 미룰 수 있는지 봅니다.' : '받을 돈이 들어오면 버팁니다. 위 「안 들어오면」을 눌러 나쁜 경우도 봅니다.') +
@@ -300,17 +305,21 @@
     o.innerHTML = log.length ? '<p class="hint" style="margin:10px 0 4px"><b>보낸 기록</b>(이 브라우저 · 연습)</p><ul class="log">' + log.slice(0, 5).map(function (l) { return '<li>' + esc(l.때) + ' · ' + esc(l.누구) + ' — ' + esc(l.글.slice(0, 40)) + '…</li>'; }).join('') + '</ul>' : '';
   }
 
+  function compare() {
+    return '<table class="num"><tr><th>주문</th><th>매출</th><th>제작원가</th><th>매출총이익</th><th>영업이익</th><th>이익률</th><th>자재 견적 오차</th></tr>' +
+      jobs().map(function (j) { return '<tr' + (j.영업이익 < 0 ? ' class="neg"' : '') + '><td>' + esc(j.이름) + '<br><small>' + esc(j.기간) + '</small></td><td>' + W(j.매출) + '</td><td>' + W(j.원가) + '</td><td>' + W(j.총이익) + '</td><td>' + W(j.영업이익) + '</td><td>' + j.이익률.toFixed(1) + '%</td><td>' + (j.자재오차 >= 0 ? '+' : '') + j.자재오차.toFixed(1) + '%</td></tr>'; }).join('') + '</table>';
+  }
   P.pl = function () {
     var js = jobs();
     return '<section class="card" id="pl"><div class="ch"><h2>손익 — 주문마다 <small>손익계산서 · 이번에 얼마 벌었나</small></h2>' +
       '<label class="sw"><input type="checkbox" id="taxView"> <b>세금 장부</b>로 보기</label></div>' +
       '<div class="tabs" id="jobTabs">' + js.map(function (j, i) { return '<button data-job="' + i + '"' + (i === 0 ? ' class="on"' : '') + '>' + esc(j.이름) + '</button>'; }).join('') + '<button data-job="all">모두 합</button></div>' +
       '<div id="plOut"></div>' +
-      '<h3 class="sub3">주문끼리 견줘 보기</h3><table class="num"><tr><th>주문</th><th>매출</th><th>제작원가</th><th>매출총이익</th><th>영업이익</th><th>이익률</th><th>자재 견적 오차</th></tr>' +
-      js.map(function (j) { return '<tr' + (j.영업이익 < 0 ? ' class="neg"' : '') + '><td>' + esc(j.이름) + '<br><small>' + esc(j.기간) + '</small></td><td>' + W(j.매출) + '</td><td>' + W(j.원가) + '</td><td>' + W(j.총이익) + '</td><td>' + W(j.영업이익) + '</td><td>' + j.이익률.toFixed(1) + '%</td><td>' + (j.자재오차 >= 0 ? '+' : '') + j.자재오차.toFixed(1) + '%</td></tr>'; }).join('') +
-      '</table><div class="tip"><b>바오밥은 두 장으로 봅니다.</b> 견적 · 주문 이윤을 볼 때는 내 일당을 원가에 넣은 <b>「관리 손익」</b>, 세금 신고는 세무사가 만드는 <b>「재무 손익」</b>. 개인사업자 장부에는 사장 본인 몫이 비용으로 안 잡혀 이익이 더 크게 나옵니다 — 위 「세금 장부로 보기」를 눌러 차이를 봅니다. 자재 견적 오차가 +면 다음 견적의 자재 단가를 올립니다.</div>' + note() + '</section>';
+      '<h3 class="sub3">주문끼리 견줘 보기</h3><div id="cmpOut">' + compare() + '</div>' +
+      '<div class="tip"><b>바오밥은 두 장으로 봅니다.</b> 견적 · 주문 이윤을 볼 때는 내 일당을 원가에 넣은 <b>「관리 손익」</b>, 세금 신고는 세무사가 만드는 <b>「재무 손익」</b>. 개인사업자 장부에는 사장 본인 몫이 비용으로 안 잡혀 이익이 더 크게 나옵니다 — 위 「세금 장부로 보기」를 눌러 차이를 봅니다. 자재 견적 오차가 +면 다음 견적의 자재 단가를 올립니다.</div>' + note() + '</section>';
   };
   function paintPL(app, idx) {
+    var cmp = app.querySelector('#cmpOut'); if (cmp) cmp.innerHTML = compare(); /* 공구 값을 고치면 이 표도 함께 */
     var o = app.querySelector('#plOut'); if (!o) return;
     var js = jobs(), tax = app.querySelector('#taxView').checked, j;
     if (idx === 'all') {
@@ -399,7 +408,7 @@
     function paint() {
       paintFlow(app); paintPL(app, job); paintDep(app); paintVat(app); paintLog(app);
       var si = app.querySelector('#splitIn');
-      if (si) { var n = Number(String(si.value).replace(/[^0-9]/g, '')) || 0; app.querySelector('#splitOut').innerHTML = '→ 부가세 통장 <b>' + won(n / 11) + '</b> · 사업 통장에 남는 돈 <b>' + won(n - n / 11) + '</b>'; }
+      if (si) { var n = S.num(si.value); app.querySelector('#splitOut').innerHTML = n === null || n < 0 ? '숫자로만 적어 주십시오 (예: 1760000)' : '→ 부가세 통장 <b>' + won(n / 11) + '</b> · 사업 통장에 남는 돈 <b>' + won(n - n / 11) + '</b>'; }
     }
     app.addEventListener('click', function (e) {
       var t = e.target; if (!t) return;
@@ -438,7 +447,11 @@
       var ti = t.getAttribute('data-t');
       if (ti != null) {
         var a = tools().slice(), k = t.getAttribute('data-k'), v = t.value;
-        a[ti] = Object.assign({}, a[ti]); a[ti][k] = k === '산값' || k === '햇수' ? Number(String(v).replace(/[^0-9]/g, '')) || 0 : k === '산날' ? v + '-01' : v;
+        if (k === '산값' || k === '햇수') {
+          v = S.num(v);
+          if (v === null || v < 0 || (k === '햇수' && v < 1)) { alert('저장하지 않았습니다. ' + (k === '햇수' ? '햇수는 1 이상의 숫자로' : '금액은 「1500000」처럼 숫자로만') + ' 적어 주십시오.'); paint(); return; }
+        }
+        a[ti] = Object.assign({}, a[ti]); a[ti][k] = k === '산날' && v ? v + '-01' : v;
         save('tools', a); paint(); return;
       }
     });

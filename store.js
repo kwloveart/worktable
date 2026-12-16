@@ -81,6 +81,12 @@
     if (d - now > 31 * 86400000) d.setFullYear(d.getFullYear() - 1);
     return iso(d);
   }
+  /* 오늘이 든 주 · 지난주 · 그 밖을 날짜로 가린다 — 맨 윗줄이라고 「이번 주」가 아니다 */
+  function monday(d, plus) { return iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7 + (plus || 0))); }
+  function weekName(w) {
+    var s = weekStart(w), now = new Date();
+    return s === monday(now) ? '이번 주' : s === monday(now, -7) ? '지난주' : s > monday(now) ? '앞으로의 주' : '마지막으로 적은 주';
+  }
   var ORDER = { 시간: function (a, b) { var x = weekStart(a), y = weekStart(b); return x < y ? 1 : x > y ? -1 : 0; } }; /* 최근 주가 맨 위 */
   function merge(rows) {
     rows.forEach(function (r) { if (!first[r.kind]) first[r.kind] = (root.WB[r.kind] || []).slice(); });
@@ -104,6 +110,8 @@
     /* 화면 맨 위에 붙일 알림 — 문제가 없으면 빈 글 */
     notice: function () { return Store.오류 ? '<div class="note"><b>새로 적은 줄을 꺼내지 못했습니다.</b> 지금은 처음 자료만 보입니다. (' + root.Shell.esc(Store.오류) + ')</div>' : ''; },
     weekStart: weekStart,
+    weekName: weekName,
+    monday: monday,
     iso: iso
   };
   root.Store = Store;

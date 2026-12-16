@@ -19,6 +19,11 @@
     var awake = (Number(D.하루_깨어있는_시간) || 16) * 7;
     return { 주: w.주, areas: areas, 합: sum, 깨어있는: awake, 모르는: Math.max(0, awake - sum) };
   }
+  /* 사람이 적은 숫자 읽기 — 쉼표 · 빈칸 · 「원」만 떼고, 숫자가 아니면 null(글자를 지워 다른 금액으로 만들지 않는다) */
+  function num(s) {
+    var t = String(s == null ? '' : s).replace(/[,\s]/g, '').replace(/원$/, '').replace(/^−/, '-');
+    return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+  }
   /* 시간 막대 — 영역 색 + 모르는 시간(빗금) */
   function bar(wk) {
     var h = wk.areas.map(function (a) { return '<span title="' + esc(a.이름) + ' ' + a.시간 + '시간" style="width:' + (a.시간 / wk.깨어있는 * 100) + '%;background:' + a.색 + '"></span>'; }).join('');
@@ -114,5 +119,5 @@
     render(document.getElementById('app'));
   }
 
-  root.Shell = { boot: boot, esc: esc, week: week, bar: bar, dday: dday, tag: tag, card: card, stat: stat, allCells: allCells, ST: ST, US: US, FL: FL };
+  root.Shell = { boot: boot, esc: esc, num: num, week: week, bar: bar, dday: dday, tag: tag, card: card, stat: stat, allCells: allCells, ST: ST, US: US, FL: FL };
 })(window);

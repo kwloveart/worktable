@@ -26,7 +26,14 @@
       '<div class="err" role="alert"></div><div class="go"><button type="button" class="btn-plain">취소</button><button type="submit" class="btn-fix">저장</button></div></form>';
     document.body.appendChild(d);
     var form = d.querySelector('form'), err = d.querySelector('.err'), ok = d.querySelector('[type=submit]');
-    d.querySelector('.btn-plain').addEventListener('click', function () { d.close(); });
+    /* 적은 것이 있으면 묻고 닫는다 — Esc · 뒤로 · 취소 모두 */
+    function leave() {
+      var typed = [].some.call(form.querySelectorAll('input'), function (el) { return el.value !== el.defaultValue || el.validity.badInput; });
+      if (!typed || confirm('적은 것이 저장되지 않았습니다. 닫을까요?')) d.close();
+    }
+    d.querySelector('.btn-plain').addEventListener('click', leave);
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); leave(); } });
+    d.addEventListener('cancel', function (e) { e.preventDefault(); leave(); });
     d.addEventListener('close', function () { d.remove(); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();

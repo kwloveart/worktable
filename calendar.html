@@ -47,7 +47,13 @@ Shell.boot('내 일정', '구글 캘린더의 일정을 한 화면에서 봅니�
   var today = ymd(new Date()), base = new Date(C.범위[0] + 'T00:00:00'), view = new Date(base.getFullYear(), base.getMonth(), 1), sel = byDay[today] ? today : C.범위[0];
   function kind(t) { return /수업|실습/.test(t) ? '수업' : /공부/.test(t) ? '공부' : /현장|실측/.test(t) ? '현장' : /원서|마감|접수/.test(t) ? '챙길 날짜' : '일정'; }
   function title(e) { return masked ? kind(e.제목) : e.제목; }
+  /* 「직접 넣기」에 적던 것 — 달력을 다시 그려도 남긴다 */
+  var typed = { aT: '', aD: '', aS: '', aE: '' }, filled = '';
+  function keep() { Object.keys(typed).forEach(function (id) { var el = document.getElementById(id); if (el) typed[id] = el.value; }); }
+  /* 9:00 · 09:00 · 900 → 0900, 시각이 아니면 null */
+  function hm(t) { var m = /^(\d{1,2}):?(\d{2})$/.exec(t.trim()); return m && +m[1] < 24 && +m[2] < 60 ? pad(+m[1]) + m[2] : null; }
   function draw() {
+    keep();
     var y = view.getFullYear(), m = view.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
     var g = ['일', '월', '화', '수', '목', '금', '토'].map(function (w) { return '<div class="dw">' + w + '</div>'; }).join('');
     for (var i = 0; i < first; i++) g += '<div class="d out"></div>';
@@ -63,6 +69,7 @@ Shell.boot('내 일정', '구글 캘린더의 일정을 한 화면에서 봅니�
       '<div class="tip" style="margin-top:12px"><b>클로드에게 이렇게 말하세요</b><br>· 「내일 오후 3시 현장 실측 일정 구글 캘린더에 넣어 줘」<br>· 「이번 달 일정 새로 가져와 줘」<br>넣은 뒤에는 「새로 가져와 줘」를 한 번 더 말해야 이 화면에 보입니다.</div>' +
       '<div class="addf"><b style="font-size:13.5px">직접 넣기 — 구글 화면에서 저장</b><input id="aT" placeholder="제목 (예: 현장 실측)"><input id="aD" placeholder="날짜 2026-11-27"><input id="aS" placeholder="시작 14:00"><input id="aE" placeholder="끝 15:00"><a id="aGo" href="#" target="_blank" rel="noopener">구글 캘린더에서 저장하기 ↗</a></div></div></div>' +
       '<div class="tip">제목 가리기가 기본입니다 — 고객 · 사람 이름이 든 일정이 화면에 그대로 뜨지 않게(화면 공유 · 발표 때). 구글 캘린더에는 읽기만 하고, 넣기는 구글 화면에서 사람이 저장을 누릅니다.</div>';
+    Object.keys(typed).forEach(function (id) { document.getElementById(id).value = typed[id]; });
   }
   function weekHours() {
     var t = new Date(), mon = new Date(t.getFullYear(), t.getMonth(), t.getDate() - ((t.getDay() + 6) % 7)), h = 0;
@@ -74,13 +81,19 @@ Shell.boot('내 일정', '구글 캘린더의 일정을 한 화면에서 봅니�
     if (mv !== null) { if (mv === '0') { var n = new Date(); view = new Date(n.getFullYear(), n.getMonth(), 1); sel = ymd(n); } else view = new Date(view.getFullYear(), view.getMonth() + Number(mv), 1); draw(); return; }
     if (e.target.getAttribute('data-mask')) { masked = !masked; try { localStorage.setItem(KEY, masked ? '1' : '0'); } catch (x) {} draw(); return; }
     if (e.target.id === 'aGo') {
-      var T = document.getElementById('aT').value, D = document.getElementById('aD').value.replace(/-/g, ''), S = document.getElementById('aS').value.replace(':', ''), E = document.getElementById('aE').value.replace(':', '');
+      var T = document.getElementById('aT').value, D = document.getElementById('aD').value.replace(/-/g, ''), s = document.getElementById('aS').value.trim(), n = document.getElementById('aE').value.trim(), S = hm(s), E = hm(n);
       if (!T || !/^\d{8}$/.test(D)) { e.preventDefault(); alert('제목과 날짜(2026-11-27 모양)를 적어 주십시오.'); return; }
-      var dates = /^\d{4}$/.test(S) && /^\d{4}$/.test(E) ? D + 'T' + S + '00/' + D + 'T' + E + '00' : D + '/' + D;
+      var real = new Date(+D.slice(0, 4), D.slice(4, 6) - 1, +D.slice(6));
+      if (ymd(real).replace(/-/g, '') !== D) { e.preventDefault(); alert('달력에 없는 날짜입니다. 다시 확인해 주십시오.'); return; }
+      if ((s || n) && !(S && E && S < E)) { e.preventDefault(); alert('시작과 끝을 14:00 · 15:00 모양으로 둘 다 적어 주십시오(끝이 더 늦게). 종일 일정이면 둘 다 비웁니다.'); return; }
+      var dates = S ? D + 'T' + S + '00/' + D + 'T' + E + '00' : D + '/' + D;
       e.target.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(T) + '&dates=' + dates + '&ctz=Asia/Seoul';
       return;
     }
-    if (k) { sel = k.getAttribute('data-k'); draw(); }
+    if (k) {
+      sel = k.getAttribute('data-k'); draw();
+      var day = document.getElementById('aD'); if (!day.value || day.value === filled) day.value = filled = sel; /* 내가 적은 날짜는 바꾸지 않는다 */
+    }
   });
   draw();
 });

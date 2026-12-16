@@ -60,7 +60,7 @@ window.MAP = {
       { slug: 'mail', label: '일 메일', icon: '✉️', href: 'mail.html', status: 'done', usage: 'live', fill: 'auto', session: 2,
         what: '지메일에서 일 메일만 골라 온 사본 — 문의는 문의함으로 · 날짜는 챙길 날짜로 · 단가는 견적으로 (2회차에 연결)' },
       { slug: 'inbox', label: '문의함', icon: '📨', href: 'inbox.html', status: 'done', usage: 'live', fill: 'auto', session: 5,
-        what: '홈페이지 「견적 요청」으로 들어온 문의 — 단계 · 답장 초안 · 현장 확인표 · 하루 넘게 방치 경고. 로그인하면 손님이 휴대폰에서 보낸 것도 보임'},
+        what: '홈페이지 「견적 요청」으로 들어온 문의 — 단계 · 답장 초안 · 현장 확인표 · 하루 넘게 방치 경고. 손님이 보낸 문의는 누구나 보이고, 연락처만 로그인한 뒤에 보임'},
     ] },
     { key: 'money', title: '돈', short: '돈', icon: 'M3 7h18v12H3zM3 11h18M7 15h3', cells: [
       { slug: 'money', label: '돈 칸', icon: '💰', href: 'money.html', status: 'done', usage: 'live', fill: 'hand', session: 7,
@@ -76,7 +76,7 @@ window.MAP = {
       { slug: 'vat', label: '부가세', icon: '🏛', href: 'vat.html', status: 'done', usage: 'live', fill: 'hand', session: 7,
         what: '매출세액 − 매입세액 = 낼 부가세 · 못 받은 돈의 부가세도 낸다'},
       { slug: 'asset', label: '내 자산', icon: '🏠', href: 'asset.html', status: 'done', usage: 'live', fill: 'hand', session: 7,
-        what: '우리 집 순자산 한 숫자 · 추세(마감 안 한 달) · 세 숫자 신호등 · 무엇으로 · 누구 이름으로 · 매달 30분 마감 · 가림 단추 — 건축반 2기 「내 자산」 수업. 진짜 숫자는 내 컴퓨터에만'},
+        what: '우리 집 순자산 한 숫자 · 추세(마감 안 한 달) · 세 숫자 신호등 · 무엇으로 · 누구 이름으로 · 매달 30분 마감 · 가림 단추 — 건축반 2기 「내 자산」 수업. 진짜 자료는 이 폴더에 넣지 않기'},
       { slug: 'quote', label: '견적', icon: '🧾', href: 'quote.html', status: 'done', usage: 'live', fill: 'hand', session: 5,
         what: '문의 한 건을 재료비 · 노무비 · 운영비 · 사업이윤 + 부가세로 쌓고(로스율 · 불량은 내 몫), 고객이 링크에서 「계약 진행」(견적 확정)하면 금액이 잠긴다 — 바오밥 작업대 견적을 줄인 모양'},
       { slug: 'contract', label: '계약서', icon: '✍️', href: 'contract.html', status: 'done', usage: 'live', fill: 'hand', session: 6,

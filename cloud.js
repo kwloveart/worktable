@@ -66,7 +66,7 @@
     logout: function () { return token().then(function (t) { return fetch(U + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + t } }); }).catch(function () {}).then(function () { localStorage.removeItem(KEY); rows = []; }); },
     /* 로그인 칸 — el 안에 그리고, 로그인이 되면 ok() 를 부른다 */
     login: function (el, ok) {
-      el.innerHTML = '<form class="card" id="lg"><h2>주인 로그인</h2><p style="margin:0 0 10px">이 작업대 주소는 누구나 열 수 있어서, 손님 문의와 홈페이지 고치기는 로그인해야 보입니다.</p>' +
+      el.innerHTML = '<form class="card" id="lg"><h2>주인 로그인</h2><p style="margin:0 0 10px">이 작업대 주소는 누구나 열 수 있어서, 손님 연락처와 홈페이지 고치기는 로그인해야 쓸 수 있습니다. 나머지 문의 내용은 누구나 볼 수 있습니다.</p>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><label>이메일<br><input name="e" type="email" autocomplete="username" required style="' + IN + '"></label><label>비밀번호<br><input name="p" type="password" autocomplete="current-password" minlength="8" required style="' + IN + '"></label>' +
         '<button class="btn-fix" name="in">로그인</button><button class="btn-fix" name="up" style="background:#fff;color:#7a3a01;border:1px solid #d8d3ca">처음이면 가입</button></div><p id="lgs" role="status" style="margin:10px 0 0"></p></form>';
       var f = el.querySelector('#lg'), s = el.querySelector('#lgs');

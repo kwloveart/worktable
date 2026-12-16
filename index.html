@@ -22,19 +22,20 @@
 Shell.boot('이번 주', '이번 주에 볼 것만 모입니다. 숫자는 아래 칸들에서 저절로 옵니다 — 여기에 직접 적지 않습니다.', function (app) {
   Store.open(function () { /* 화면에서 새로 적은 줄까지 합쳐서 센다 */
   var D = WB, S = Shell, esc = S.esc, h = Store.notice();
-  var w = D.시간.length ? S.week(D.시간[0]) : null;
+  var now = D.시간.filter(function (x) { return Store.weekName(x) === '이번 주'; })[0], w = now ? S.week(now) : null;
+  var last = D.시간.filter(function (x) { return Store.weekStart(x) < Store.monday(new Date()); })[0], lastTxt = last ? ' · 마지막 기록 ' + last.주 : '';
   var ds = D.챙길날짜.map(function (x) { return { x: x, d: S.dday(x.날짜) }; }).filter(function (o) { return !o.d.past; }).sort(function (a, b) { return a.d.n - b.d.n; });
   var cs = S.allCells(), done = cs.filter(function (c) { return c.status === 'done'; }).length;
 
   /* 숫자 카드 넷 — 작업대 첫 화면처럼 맨 위에 */
   h += '<div class="grid stats">' +
-    S.stat('이번 주 모르는 시간', w ? w.모르는 : '—', '시간', w ? '깨어 있는 ' + w.깨어있는 + '시간 − 적은 ' + w.합 + '시간' : '시간 집계에 이번 주를 넣으면 나옵니다', 'accent', 'time.html') +
+    S.stat('이번 주 모르는 시간', w ? w.모르는 : '—', '시간', w ? '깨어 있는 ' + w.깨어있는 + '시간 − 적은 ' + w.합 + '시간' : '이번 주는 아직 안 적음' + esc(lastTxt), 'accent', 'time.html') +
     S.stat('가장 가까운 날짜', ds.length ? ds[0].d.txt : '—', '', ds.length ? esc(ds[0].x.무엇) : '챙길 날짜가 없습니다', ds.length && ds[0].d.n <= 7 ? 'warn' : '', 'dates.html') +
     S.stat('만든 가구', D.만든가구.length, '개', '홈페이지의 재료', '', 'works.html') +
     S.stat('열린 칸', done, '/ ' + cs.length, '회차마다 하나씩 열립니다', '', 'map.html') + '</div>';
 
   /* 이번 주 시간 */
-  h += S.card('이번 주 시간' + (w ? ' · ' + esc(w.주) : ''), w ? S.bar(w) : '<div class="empty">아직 적은 주가 없습니다. 클로드 코드에게 「data.js 시간에 이번 주 한 줄 넣어 줘」라고 말하십시오.</div>', { href: 'time.html', label: '시간 집계' });
+  h += S.card('이번 주 시간' + (w ? ' · ' + esc(w.주) : ''), w ? S.bar(w) : '<div class="empty">이번 주는 아직 안 적었습니다' + esc(lastTxt) + '. 시간 집계에서 「＋ 이번 주 시간 남기기」를 누르십시오.</div>', { href: 'time.html', label: '시간 집계' });
 
   /* 다가오는 날짜 · 이번 주 검토 */
   h += '<div class="grid">' +

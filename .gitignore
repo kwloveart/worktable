@@ -1,3 +1,8 @@
 .DS_Store
 .claude/
 .env*
+
+# 은행 · 손님 자료가 실수로 올라가지 않게
+*.xls
+*.xlsx
+*.csv
