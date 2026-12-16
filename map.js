@@ -81,6 +81,10 @@ window.MAP = {
         what: '문의 한 건을 재료비 · 노무비 · 운영비 · 사업이윤 + 부가세로 쌓고(로스율 · 불량은 내 몫), 고객이 링크에서 「계약 진행」(견적 확정)하면 금액이 잠긴다 — 바오밥 작업대 견적을 줄인 모양'},
       { slug: 'contract', label: '계약서', icon: '✍️', href: 'contract.html', status: 'done', usage: 'live', fill: 'hand', session: 6,
         what: '견적이 확정되면 계약서(제작 · 설치 기간 · 대금 · 하자 · 특약)를 만들어 한집 앱으로 보내고, 손님은 앱에서 읽고 손 서명한다 — 금액은 확정한 견적 그대로'}
+    ] },
+    { key: 'record', title: '병합 현황', short: '병합 현황', icon: 'M4 20h16M7 20v-6M12 20V5M17 20v-9', cells: [
+      { slug: 'merge', label: '병합 현황', icon: '🔀', href: 'https://kwloveart-home.vercel.app/log.html', status: 'done', usage: 'live', fill: 'auto', session: 3,
+        what: '내 홈페이지를 언제 · 무엇을 · 왜 고쳤나 — 주마다 고친 횟수 · 많이 고친 화면 · 최근 기록' }
     ] }
   ]
 };
