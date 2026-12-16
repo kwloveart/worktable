@@ -65,10 +65,16 @@
     var home = findCell('home'), homeHref = home && home.c.href ? home.c.href : 'index.html';
     var mapCell = findCell('map'), mapHref = mapCell && mapCell.c.href ? mapCell.c.href : 'map.html';
     document.title = title + ' — ' + D.주인.작업대이름;
-    /* 아이콘 — cat.svg 한 파일을 왼쪽 위와 브라우저 탭이 함께 씁니다 */
-    var fav = document.createElement('link'); fav.rel = 'icon'; fav.type = 'image/svg+xml'; fav.href = 'cat.svg'; document.head.appendChild(fav);
+    /* 아이콘 — paw.svg(고양이 발바닥) 한 파일을 왼쪽 위와 브라우저 탭이 함께 씁니다 */
+    var fav = document.createElement('link'); fav.rel = 'icon'; fav.type = 'image/svg+xml'; fav.href = 'paw.svg'; document.head.appendChild(fav);
 
-    var rail = '<nav class="rail" aria-label="영역"><a class="mark" href="' + esc(homeHref) + '" title="' + esc(D.주인.작업대이름) + ' 처음으로"><img src="cat.svg" alt="" style="display:block;width:84%;height:84%"></a>' +
+    /* 휴대폰 앱(PWA) — 웹 주소로 열었을 때만. 어느 칸에서 설치해도 되게 여기서 붙입니다 */
+    if (location.protocol === 'https:') {
+      if (!document.querySelector('link[rel=manifest]')) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="작업대"><meta name="theme-color" content="#1F3B30">');
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+
+    var rail = '<nav class="rail" aria-label="영역"><a class="mark" href="' + esc(homeHref) + '" title="' + esc(D.주인.작업대이름) + ' 처음으로"><img src="paw.svg" alt="" style="display:block;width:84%;height:84%"></a>' +
       M.groups.filter(function (g) { return g.key !== 'me'; }).map(function (g) {
         return '<button type="button" data-g="' + esc(g.key) + '" class="' + (g === pick ? 'on' : '') + '" title="' + esc(g.title) + '">' + svg(g.icon || ICON_DEFAULT) + '<span>' + esc(g.short || g.title) + '</span></button>';
       }).join('') +

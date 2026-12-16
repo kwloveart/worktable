@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "김기웅 작업대",
+  "short_name": "작업대",
+  "description": "훈련 · 자기공부 · 주말 알바를 한곳에서 보는 내 작업대",
+  "lang": "ko",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4F1EA",
+  "theme_color": "#1F3B30",
+  "icons": [
+    { "src": "/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="고양이 발바닥">
+  <g fill="#F2A65A" stroke="#1F3B30" stroke-width="5.2" stroke-linejoin="round">
+    <ellipse cx="11.600" cy="29" rx="7.600" ry="9.200" transform="rotate(-20 11.600 29)"/>
+    <ellipse cx="24" cy="16.500" rx="8.400" ry="10.600" transform="rotate(-6 24 16.500)"/>
+    <ellipse cx="40" cy="16.500" rx="8.400" ry="10.600" transform="rotate(6 40 16.500)"/>
+    <ellipse cx="52.400" cy="29" rx="7.600" ry="9.200" transform="rotate(20 52.400 29)"/>
+    <path d="M32 24 C44 24 55 36 55 46.500 C55 55.500 45 60 32 60 C19 60 9 55.500 9 46.500 C9 36 20 24 32 24 Z"/>
+  </g>
+  <g fill="#F2A65A">
+    <ellipse cx="11.600" cy="29" rx="7.600" ry="9.200" transform="rotate(-20 11.600 29)"/>
+    <ellipse cx="24" cy="16.500" rx="8.400" ry="10.600" transform="rotate(-6 24 16.500)"/>
+    <ellipse cx="40" cy="16.500" rx="8.400" ry="10.600" transform="rotate(6 40 16.500)"/>
+    <ellipse cx="52.400" cy="29" rx="7.600" ry="9.200" transform="rotate(20 52.400 29)"/>
+    <path d="M32 19.500 C44 19.500 55 36 55 46.500 C55 55.500 45 60 32 60 C19 60 9 55.500 9 46.500 C9 36 20 19.500 32 19.500 Z"/>
+  </g>
+  <g fill="#F58F98">
+    <ellipse cx="12" cy="28.500" rx="4.300" ry="5.600" transform="rotate(-20 12 28.500)"/>
+    <ellipse cx="24.200" cy="16" rx="4.900" ry="6.600" transform="rotate(-6 24.200 16)"/>
+    <ellipse cx="39.800" cy="16" rx="4.900" ry="6.600" transform="rotate(6 39.800 16)"/>
+    <ellipse cx="52" cy="28.500" rx="4.300" ry="5.600" transform="rotate(20 52 28.500)"/>
+    <path d="M32 32 C38.500 32 42 37.500 45 41 C49.500 46 47 54 40 54 C36.500 54 35 52.500 32 52.500 C29 52.500 27.500 54 24 54 C17 54 14.500 46 19 41 C22 37.500 25.500 32 32 32 Z"/>
+  </g>
+  <g fill="#FFD3D3">
+    <ellipse cx="22.800" cy="13.200" rx="1.500" ry="2.200"/><ellipse cx="38.200" cy="13.200" rx="1.500" ry="2.200"/>
+    <ellipse cx="26.500" cy="38" rx="3.200" ry="1.800" transform="rotate(-38 26.500 38)"/>
+  </g>
+</svg>
