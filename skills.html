@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!-- 내 스킬 (자료 = skill-data.js · 모양 초안 2026-12-16). 새 내 전용 스킬은 skill-data.js 에 한 줄 더하면 카드가 생긴다 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 스킬</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+#app{--mine:#B0590F;--given:#1C8465;container-type:inline-size}
+.sk button{font:inherit;color:inherit;cursor:pointer}
+.sk :focus-visible,.skd :focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.sk h2{font-family:var(--font-display);font-size:21px;font-weight:600;color:var(--navy);line-height:1.3;margin:0}
+.sk .sum{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin:4px 0 26px}
+.sk .sum>span{display:flex;align-items:baseline;gap:9px}
+.sk .sum b{font:700 42px/1 var(--font-display);color:var(--navy)}
+.sk .sum i{width:12px;height:12px;border-radius:3px}
+.sk .dots{display:flex;gap:2px;height:28px}
+.sk .dots button{flex:1;min-width:0;border:0;padding:0;border-radius:3px}
+.sk .dots button:hover{filter:brightness(1.18)}
+.sk .m{background:var(--mine)}.sk .g{background:var(--given)}
+.sk .wall{background:var(--navy);border-radius:16px;padding:22px;margin-bottom:16px}
+.sk .wall h2{color:#fff}.sk .wall>p{color:#D5DDD4;margin:2px 0 16px;font-size:13.5px}
+.sk .mine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.sk .tool{background:var(--paper);border:0;border-radius:13px;padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
+.sk .tool:hover{transform:translateY(-4px)}
+.sk .tool svg{display:block;width:100%;height:auto;background:#EFE3D0}
+.sk .tool div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.sk .tool strong{font:700 19px/1.25 var(--font-display);color:var(--navy)}
+.sk .tool small,.sk .place{font-size:12.5px;color:var(--muted)}
+.sk .tool p{margin:0;font-size:13.5px;line-height:1.6}
+.sk .say{align-self:start;margin-top:auto;background:#fff;border:1px solid var(--edge-strong);border-radius:14px 14px 14px 3px;padding:4px 11px;font-weight:600;font-size:13.5px;color:var(--copper)}
+.sk .flow{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:center;margin:0 0 36px;background:#fff;border:1px solid var(--edge);border-radius:14px;padding:14px 18px}
+.sk .flow>div{text-align:center}.sk .flow span{display:block;font-size:12.5px;color:var(--muted)}.sk .flow b{font-size:15px;color:var(--navy)}
+.sk .flow svg{width:100%;height:22px;color:var(--mine)}
+.sk .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end;margin-bottom:14px}
+.sk .head p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.sk .f{display:flex;flex-wrap:wrap;gap:6px}
+.sk .f button{border:1px solid var(--edge-strong);background:#fff;border-radius:99px;padding:5px 13px;font-size:13px}
+.sk .f button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.sk .org{display:flex;gap:14px;align-items:center;border:2px dashed var(--edge-strong);border-radius:14px;padding:12px 16px;margin-bottom:18px}
+.sk .org svg{width:48px;flex:none;color:#8d8877}.sk .org p{margin:0;font-size:13.5px;color:var(--muted)}.sk .org b{color:var(--navy);font-size:15px}
+.sk .shelves{display:flex;flex-wrap:wrap;gap:24px 18px}
+.sk .shelf{flex:var(--n) 1 calc(var(--n)*104px);min-width:0;max-width:100%}
+.sk .shelf h3{font-size:14.5px;font-weight:600;color:var(--navy);margin:0 0 7px}
+.sk .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding-bottom:10px;border-bottom:7px solid #C9A77C;border-radius:0 0 3px 3px}
+.sk .t{position:relative;border:1px solid var(--edge);background:#fff;border-radius:12px;padding:10px 5px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:500;line-height:1.3;text-align:center;transition:opacity .15s}
+.sk .t:hover{border-color:var(--given);background:var(--paper)}
+.sk .t span{font-size:27px;line-height:1.15}
+.sk .t em{position:absolute;top:4px;right:7px;font-style:normal;color:var(--mine);font-size:13px}
+.sk .t.off{opacity:.18}
+.sk .tip{margin-top:26px}
+.skd{border:0;border-radius:18px;padding:0;width:min(460px,calc(100vw - 32px));background:var(--paper);color:var(--ink)}
+.skd::backdrop{background:rgba(20,32,26,.5)}
+.skd .in{padding:24px}.skd h2{font-family:var(--font-display);font-size:23px;color:var(--navy);margin:0 0 4px;line-height:1.3}
+.skd .ic{font-size:44px;line-height:1.1;margin-bottom:10px}.skd .ic svg{background:#EFE3D0;border-radius:12px;display:block}
+.skd dl{margin:16px 0 20px;display:grid;grid-template-columns:68px 1fr;gap:8px 12px}.skd dt{color:var(--muted);font-size:13.5px}.skd dd{margin:0}
+.skd button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;padding:8px 16px;border:1px solid var(--edge-strong);background:#fff;margin-right:8px}
+.skd .go{background:var(--copper);border-color:var(--copper);color:#fff}
+@container (max-width:620px){
+  .sk .sum{grid-template-columns:1fr auto;gap:12px}.sk .dots{grid-column:1/-1;grid-row:2}.sk .sum b{font-size:36px}
+  .sk .flow{grid-template-columns:1fr;gap:6px}.sk .flow svg{transform:rotate(90deg);height:26px}
+  .sk .wall{padding:18px 14px}.sk .shelf{flex-basis:100%}
+}
+@container (max-width:640px){.sk .mine{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:440px){.sk .mine{grid-template-columns:1fr}.sk .tool{flex-direction:row}.sk .tool svg{width:38%;flex:none}}
+@media(prefers-reduced-motion:reduce){.sk *{transition:none!important}}
+</style>
+</head>
+<body data-slug="skills">
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="skill-data.js"></script>
+<script src="shell.js"></script>
+<script>
+var W='fill="#FBF9F4" stroke="#1F3B30" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',L='fill="none" stroke="#1F3B30" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+var man=function(x,y,c){return '<circle cx="'+x+'" cy="'+y+'" r="10" '+W+'/><path d="M'+(x-16)+' '+(y+31)+'c0-24 32-24 32 0z" fill="'+c+'" stroke="#1F3B30" stroke-width="3" stroke-linejoin="round"/>'};
+var pic={
+mosa:'<rect x="34" y="26" width="82" height="92" rx="5" '+W+'/><path d="M34 46h82M46 60h58v20H46zM46 92h24M46 102h24M80 92h24M80 102h24" '+L+'/><rect x="104" y="40" width="82" height="92" rx="5" fill="#B0590F" fill-opacity=".2" stroke="#B0590F" stroke-width="3" stroke-dasharray="7 5"/><path d="M104 60h82M116 74h58v20h-58zM116 106h24M150 106h24" fill="none" stroke="#B0590F" stroke-width="3" stroke-linecap="round"/><path d="M196 26l10 10-30 30-13 4 4-13z" '+W+'/>',
+copy:'<path d="M78 45a52 52 0 0 1 64 0M166 70a52 52 0 0 1 0 28M142 122a52 52 0 0 1-64 0M54 98a52 52 0 0 1 0-28" fill="none" stroke="#B0590F" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>'+man(62,34,'#8C4201')+man(158,34,'#35806A')+man(158,100,'#8C4201')+man(62,100,'#35806A')+'<text x="110" y="92" text-anchor="middle" font-family="Hahmlet,serif" font-weight="700" font-size="24" fill="#1F3B30">점수</text>',
+sim:man(52,50,'#8C4201')+man(110,38,'#35806A')+man(168,50,'#D8A65C')+'<circle cx="106" cy="104" r="24" '+W+'/><path d="M124 121l20 18" stroke="#1F3B30" stroke-width="8" stroke-linecap="round"/><path d="M95 104l8 8 14-16" fill="none" stroke="#B0590F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+jj:'<path d="M50 88c0-28 26-44 58-44 12 0 22 2 31 7l18-10-2 22c7 6 11 12 13 20h12v22h-15c-5 8-11 14-19 18v14h-18v-9c-12 2-26 2-38 0v9H72v-15c-14-8-22-19-22-34z" fill="#E7B98C" stroke="#1F3B30" stroke-width="3" stroke-linejoin="round"/><path d="M92 58h28" '+L+'/><circle cx="148" cy="78" r="3.5" fill="#1F3B30"/><path d="M50 84c-10 0-14-8-8-14" '+L+'/><circle cx="106" cy="26" r="14" fill="#D8A65C" stroke="#1F3B30" stroke-width="3"/><path d="M106 20v12" '+L+'/>',
+기본:'<path d="M60 58h100v66H60zM88 58V44h44v14M60 84h100" '+W+'/><path d="M102 78h16v14h-16z" fill="#B0590F" stroke="#1F3B30" stroke-width="3"/>'};
+
+Shell.boot('내 스킬', '내가 만든 스킬과 받아서 쓰는 스킬. 카드를 누르면 자세히 나옵니다.', function (app) {
+  var esc = Shell.esc, all = [], PICS = pic;
+  WB.내스킬.forEach(function (m) { all.push(m); });
+  var nm = all.length, shelf = function (g) {
+    return '<div class="shelf" style="--n:' + Math.max(2, g[1].length) + '"><h3>' + esc(g[0]) + '</h3><div class="row">' + g[1].map(function (t) {
+      all.push({ n: t[0], id: t[1], ic: t[2], d: t[3], src: t[4], star: t[5] });
+      return '<button type="button" class="t" data-i="' + (all.length - 1) + '"><span aria-hidden="true">' + t[2] + '</span>' + esc(t[0]) + (t[5] ? '<em title="추천">★</em>' : '') + '</button>';
+    }).join('') + '</div></div>';
+  };
+  var org = WB.조직스킬.length ? '<div class="shelves" style="margin-bottom:24px">' + WB.조직스킬.map(shelf).join('') + '</div>' :
+    '<div class="org"><svg viewBox="0 0 52 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 3" aria-hidden="true"><path d="M4 42V16L26 4l22 12v26zM19 42V28h14v14"/></svg><p><b>우리 조직이 올린 스킬은 찾지 못했어요</b><br>생기면 여기에 걸어 둡니다.</p></div>';
+  var shelves = WB.받은스킬.map(shelf).join('');
+  var count = function (v) { return all.filter(function (a, i) { return i >= nm && (!v || (v === '*' ? a.star : a.src === v)); }).length; };
+  var filters = [['', '전체'], ['*', '★ 추천']].concat(Object.keys(WB.스킬출처).map(function (k) { return [k, WB.스킬출처[k]]; }));
+
+  app.innerHTML = '<div class="sk"><div class="sum"><span><i class="m"></i>내 전용 <b>' + nm + '</b></span><div class="dots">' +
+    all.map(function (a, i) { return '<button type="button" class="' + (i < nm ? 'm' : 'g') + '" data-i="' + i + '" title="' + esc(a.n) + '" aria-label="' + esc(a.n) + '"></button>'; }).join('') +
+    '</div><span><b>' + (all.length - nm) + '</b> 조직 · 기본 제공 <i class="g"></i></span></div>' +
+    '<section class="wall"><h2>내 전용 스킬</h2><p>내가 만들고, 내가 고칠 수 있는 공구</p><div class="mine">' + WB.내스킬.map(function (m, i) {
+      return '<button type="button" class="tool" data-i="' + i + '"><svg viewBox="0 0 220 150" aria-hidden="true">' + (PICS[m.k] || PICS.기본) + '</svg><div><span><strong>' + esc(m.n) + '</strong> <small>' + esc(m.id) + '</small></span><p>' + esc(m.d) + '</p><span class="place">' + (m.p === '어디서나' ? '🌍' : '📁') + ' ' + esc(m.p) + '</span><span class="say">“' + esc(m.s) + '”</span></div></button>';
+    }).join('') + '</div></section><div class="flow" aria-label="이어 쓰는 차례"><div><span>본뜨기</span><b>모사팀 · 카피팀</b></div><svg viewBox="0 0 40 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h32M27 4l8 7-8 7"/></svg><div><span>쓰기 전에 점검</span><b>시뮬레이션팀</b></div><svg viewBox="0 0 40 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h32M27 4l8 7-8 7"/></svg><div><span>마치고 창 정리</span><b>짠돌이</b></div></div>' +
+    '<div class="head"><div><h2>조직 · 기본 제공 스킬</h2><p>받아서 쓰는 공구. ★은 내 일에 쓸 만하다고 클로드가 고른 것</p></div><div class="f">' +
+    filters.map(function (x, i) { return '<button type="button" data-f="' + x[0] + '" aria-pressed="' + !i + '">' + esc(x[1]) + ' ' + count(x[0]) + '</button>'; }).join('') + '</div></div>' +
+    org + '<div class="shelves">' + shelves + '</div>' +
+    '<div class="tip"><b>' + esc(WB.스킬확인날) + '에 확인한 목록입니다.</b> 저절로 바뀌지 않으니, 스킬을 만들거나 고치면 클로드 코드에게 이렇게 말합니다.<br>「작업대 내 스킬 목록을 지금 스킬에 맞게 고쳐 줘」</div></div>';
+
+  var d = document.createElement('dialog'); d.className = 'skd'; d.setAttribute('aria-labelledby', 'skt'); document.body.appendChild(d);
+  function show(a) {
+    var say = a.s || '/' + a.id, row = function (k, v) { return '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>'; };
+    d.innerHTML = '<div class="in"><div class="ic" aria-hidden="true">' + (a.ic || '<svg viewBox="0 0 220 150" width="150">' + (PICS[a.k] || PICS.기본) + '</svg>') + '</div><h2 id="skt">' + esc(a.n) + '</h2><code>' + esc(a.id) + '</code><dl>' +
+      row('하는 일', a.d) + (a.p ? row('쓰는 곳', a.p) + row('지금까지', a.r) : row('출처', WB.스킬출처[a.src] || '우리 조직')) + '<dt>부르기</dt><dd><b class="sy">' + esc(say) + '</b></dd></dl><button type="button" class="go">부르는 말 복사</button><button type="button" class="cl">닫기</button></div>';
+    d.querySelector('.cl').onclick = function () { d.close(); };
+    d.querySelector('.go').onclick = function () {
+      var b = this, no = function () { getSelection().selectAllChildren(d.querySelector('.sy')); b.textContent = '골라 두었어요. 복사해 쓰세요'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(say).then(function () { b.textContent = '복사했어요'; }, no); else no();
+    };
+    d.showModal();
+  }
+  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-i]'), f = e.target.closest('[data-f]');
+    if (b) return show(all[b.dataset.i]);
+    if (!f) return;
+    app.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', x === f); });
+    app.querySelectorAll('.t').forEach(function (t) { var a = all[t.dataset.i], v = f.dataset.f; t.classList.toggle('off', !!v && !(v === '*' ? a.star : a.src === v)); });
+  });
+});
+</script>
+</body>
+</html>

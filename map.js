@@ -38,6 +38,10 @@ window.MAP = {
       { slug: 'proposal', label: '제안서', icon: '📐', href: 'proposal.html', status: 'done', usage: 'live', fill: 'hand', session: 6,
         what: '서명된 견적에 공간 그림 · 제작 순서와 기간 · 손님이 고를 것을 붙여 링크 하나로 — 바오밥 한집 고객 링크를 줄인 모양'}
     ] },
+    { key: 'skill', title: '내 스킬', short: '내 스킬', icon: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16M10 11.5h4v3h-4z', cells: [
+      { slug: 'skills', label: '내 스킬', icon: '🪄', href: 'skills.html', status: 'done', usage: 'live', fill: 'hand', session: 8,
+        what: '내 전용 스킬과 조직 · 기본 제공 스킬을 그림 카드로 — 무엇이 있고 어떻게 부르나' }
+    ] },
     { key: 'care', title: '챙길 것', short: '챙길 것', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cells: [
       { slug: 'dates', label: '챙길 날짜', icon: '📅', href: 'dates.html', status: 'done', usage: 'live', fill: 'hand', session: 8,
         what: '놓치면 되돌릴 수 없는 날짜만 — 남은 날(D-day)은 화면이 센다' },
