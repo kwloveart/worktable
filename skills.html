@@ -10,7 +10,7 @@
 <style>
 #app{--mine:#B0590F;--given:#1C8465;container-type:inline-size}
 .sk button{font:inherit;color:inherit;cursor:pointer}
-.sk :focus-visible,.skd :focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.sk :focus-visible,.skp :focus-visible{outline:3px solid var(--copper);outline-offset:2px}
 .sk h2{font-family:var(--font-display);font-size:21px;font-weight:600;color:var(--navy);line-height:1.3;margin:0}
 .sk .sum{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin:4px 0 26px}
 .sk .sum>span{display:flex;align-items:baseline;gap:9px}
@@ -51,13 +51,43 @@
 .sk .t em{position:absolute;top:4px;right:7px;font-style:normal;color:var(--mine);font-size:13px}
 .sk .t.off{opacity:.18}
 .sk .tip{margin-top:26px}
-.skd{border:0;border-radius:18px;padding:0;width:min(460px,calc(100vw - 32px));background:var(--paper);color:var(--ink)}
-.skd::backdrop{background:rgba(20,32,26,.5)}
-.skd .in{padding:24px}.skd h2{font-family:var(--font-display);font-size:23px;color:var(--navy);margin:0 0 4px;line-height:1.3}
-.skd .ic{font-size:44px;line-height:1.1;margin-bottom:10px}.skd .ic svg{background:#EFE3D0;border-radius:12px;display:block}
-.skd dl{margin:16px 0 20px;display:grid;grid-template-columns:68px 1fr;gap:8px 12px}.skd dt{color:var(--muted);font-size:13.5px}.skd dd{margin:0}
-.skd button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;padding:8px 16px;border:1px solid var(--edge-strong);background:#fff;margin-right:8px}
-.skd .go{background:var(--copper);border-color:var(--copper);color:#fff}
+.skp[hidden],.sk[hidden],.ph[hidden]{display:none}
+.skp button{font:inherit;cursor:pointer}
+.skp .bk{border:0;background:none;color:var(--copper);font-weight:600;padding:6px 8px 6px 0;margin-bottom:10px}
+.skp .top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.skp .ic{flex:none;width:112px;height:80px;border-radius:14px;background:#EFE3D0;display:grid;place-items:center;font-size:42px;line-height:1;overflow:hidden}.skp .ic svg{width:100%}
+.skp .nm{flex:1 1 220px;min-width:0}
+.skp h2{font:600 28px/1.25 var(--font-display);color:var(--navy);margin:0;outline:0}
+.skp .by{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.skp .go{background:var(--copper);border:0;color:#fff;font-weight:600;border-radius:10px;padding:9px 16px}
+.skp .tabs{display:flex;gap:4px;border-bottom:1px solid var(--edge-strong);margin:20px 0 22px}
+.skp .tabs button{border:0;border-bottom:3px solid transparent;background:none;padding:9px 16px;margin-bottom:-1px;color:var(--muted);font-weight:500;font-size:15px}
+.skp .tabs [aria-selected=true]{color:var(--navy);border-color:var(--navy);font-weight:700}
+.skp .lead{font-size:17px;line-height:1.7;margin:0 0 22px;max-width:40em}
+.skp .steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 26px}
+.skp .steps li{flex:1 1 130px;background:#fff;border:1px solid var(--edge);border-radius:12px;padding:12px 14px;font-weight:600;color:var(--navy);line-height:1.45}
+.skp .steps i{display:block;font:700 22px/1.2 var(--font-display);color:var(--mine)}
+.skp dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px 16px;margin:0;max-width:760px}.skp dt{color:var(--muted)}.skp dd{margin:0}
+.skp .says{display:flex;flex-wrap:wrap;gap:8px}
+.skp .says button{background:#fff;border:1px solid var(--edge-strong);border-radius:14px 14px 14px 3px;padding:5px 12px;font-weight:600;color:var(--copper);text-align:left}
+.skp .fx{display:grid;grid-template-columns:230px minmax(0,1fr);border:1px solid var(--edge-strong);border-radius:14px;background:#fff;overflow:hidden}
+.skp .tree{border-right:1px solid var(--edge);padding:10px 8px;background:var(--paper);overflow:auto}
+.skp .tree summary{cursor:pointer;padding:6px 8px;font-size:13.5px;font-weight:600;color:var(--navy)}.skp .tree details details,.skp .tree details>button{margin-left:14px}
+.skp .tree button{display:block;width:calc(100% - 14px);border:0;background:none;text-align:left;padding:6px 10px;border-radius:8px;font-size:13.5px;overflow-wrap:anywhere}
+.skp .tree>button{width:100%}.skp .tree button:hover{background:var(--hover)}.skp .tree [aria-current=true]{background:var(--navy);color:#fff;font-weight:600}
+.skp .bar2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--edge)}.skp .bar2 code{overflow-wrap:anywhere;color:var(--muted)}
+.skp .sw{display:flex;background:var(--chip);border-radius:10px;padding:3px}.skp .sw button{border:0;background:none;border-radius:8px;padding:3px 12px;font-size:13px}.skp .sw [aria-pressed=true]{background:#fff;font-weight:600;color:var(--navy)}
+.skp .raw{margin:0;padding:18px;overflow:auto;max-height:75vh;font:12.5px/1.65 ui-monospace,Menlo,monospace;tab-size:4}.skp .raw.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.skp .md{padding:22px 26px 30px;line-height:1.8;max-width:46em}
+.skp .md h3,.skp .md h4,.skp .md h5{font-family:var(--font-display);color:var(--navy);line-height:1.35;margin:1.6em 0 .5em}.skp .md h3{font-size:24px;margin-top:.2em}.skp .md h4{font-size:19px}.skp .md h5{font-size:16px}
+.skp .md p{margin:.6em 0}.skp .md ul,.skp .md ol{margin:.5em 0;padding-left:1.5em}.skp .md li{margin:.3em 0}
+.skp .md code{background:var(--chip);border-radius:5px;padding:1px 5px;font-size:.88em;overflow-wrap:anywhere}.skp .md pre{background:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;overflow:auto;font-size:13px;line-height:1.6}.skp .md pre code{background:none;border:0;padding:0;overflow-wrap:normal}
+.skp .md blockquote{margin:.8em 0;padding:8px 14px;background:var(--paper);border-radius:10px}.skp .md .tw{overflow-x:auto}.skp .md td{padding:7px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+.skp .md .lk{border:0;background:var(--chip);border-radius:5px;padding:1px 6px;color:var(--copper);text-decoration:underline;font-size:.88em}
+.skp .when{background:var(--warn-bg);border:1px solid var(--warn-edge);color:var(--warn-ink);border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:14px}.skp .when b{display:block}
+.sk .q{width:100%;max-width:340px;border:1px solid var(--edge-strong);border-radius:10px;background:#fff;padding:8px 13px;font:inherit;margin-bottom:14px}
+@container (max-width:700px){.skp .fx{grid-template-columns:1fr}.skp .tree{border-right:0;border-bottom:1px solid var(--edge);max-height:210px}.skp .md{padding:16px 16px 24px}}
+@container (max-width:480px){.skp dl{grid-template-columns:1fr;gap:2px}.skp dd{margin-bottom:14px}.skp .ic{width:92px;height:66px}.skp h2{font-size:24px}}
 @container (max-width:620px){
   .sk .sum{grid-template-columns:1fr auto;gap:12px}.sk .dots{grid-column:1/-1;grid-row:2}.sk .sum b{font-size:36px}
   .sk .flow{grid-template-columns:1fr;gap:6px}.sk .flow svg{transform:rotate(90deg);height:26px}
@@ -83,7 +113,7 @@ sim:man(52,50,'#8C4201')+man(110,38,'#35806A')+man(168,50,'#D8A65C')+'<circle cx
 jj:'<path d="M50 88c0-28 26-44 58-44 12 0 22 2 31 7l18-10-2 22c7 6 11 12 13 20h12v22h-15c-5 8-11 14-19 18v14h-18v-9c-12 2-26 2-38 0v9H72v-15c-14-8-22-19-22-34z" fill="#E7B98C" stroke="#1F3B30" stroke-width="3" stroke-linejoin="round"/><path d="M92 58h28" '+L+'/><circle cx="148" cy="78" r="3.5" fill="#1F3B30"/><path d="M50 84c-10 0-14-8-8-14" '+L+'/><circle cx="106" cy="26" r="14" fill="#D8A65C" stroke="#1F3B30" stroke-width="3"/><path d="M106 20v12" '+L+'/>',
 기본:'<path d="M60 58h100v66H60zM88 58V44h44v14M60 84h100" '+W+'/><path d="M102 78h16v14h-16z" fill="#B0590F" stroke="#1F3B30" stroke-width="3"/>'};
 
-Shell.boot('내 스킬', '내가 만든 스킬과 받아서 쓰는 스킬. 카드를 누르면 자세히 나옵니다.', function (app) {
+Shell.boot('내 스킬', '내가 만든 스킬과 받아서 쓰는 스킬. 카드를 누르면 그 스킬의 내용이 열립니다.', function (app) {
   var esc = Shell.esc, all = [], PICS = pic;
   WB.내스킬.forEach(function (m) { all.push(m); });
   var nm = all.length, shelf = function (g) {
@@ -106,29 +136,123 @@ Shell.boot('내 스킬', '내가 만든 스킬과 받아서 쓰는 스킬. 카�
     }).join('') + '</div></section><div class="flow" aria-label="이어 쓰는 차례"><div><span>본뜨기</span><b>모사팀 · 카피팀</b></div><svg viewBox="0 0 40 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h32M27 4l8 7-8 7"/></svg><div><span>쓰기 전에 점검</span><b>시뮬레이션팀</b></div><svg viewBox="0 0 40 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h32M27 4l8 7-8 7"/></svg><div><span>마치고 창 정리</span><b>짠돌이</b></div></div>' +
     '<div class="head"><div><h2>조직 · 기본 제공 스킬</h2><p>받아서 쓰는 공구. ★은 내 일에 쓸 만하다고 클로드가 고른 것</p></div><div class="f">' +
     filters.map(function (x, i) { return '<button type="button" data-f="' + x[0] + '" aria-pressed="' + !i + '">' + esc(x[1]) + ' ' + count(x[0]) + '</button>'; }).join('') + '</div></div>' +
-    org + '<div class="shelves">' + shelves + '</div>' +
+    '<input class="q" type="search" placeholder="스킬 찾기 (예: 문서, 예약)" aria-label="스킬 찾기">' + org + '<div class="shelves">' + shelves + '</div>' +
     '<div class="tip"><b>' + esc(WB.스킬확인날) + '에 확인한 목록입니다.</b> 저절로 바뀌지 않으니, 스킬을 만들거나 고치면 클로드 코드에게 이렇게 말합니다.<br>「작업대 내 스킬 목록을 지금 스킬에 맞게 고쳐 줘」</div></div>';
 
-  var d = document.createElement('dialog'); d.className = 'skd'; d.setAttribute('aria-labelledby', 'skt'); document.body.appendChild(d);
-  function show(a) {
-    var say = a.s || '/' + a.id, row = function (k, v) { return '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>'; };
-    d.innerHTML = '<div class="in"><div class="ic" aria-hidden="true">' + (a.ic || '<svg viewBox="0 0 220 150" width="150">' + (PICS[a.k] || PICS.기본) + '</svg>') + '</div><h2 id="skt">' + esc(a.n) + '</h2><code>' + esc(a.id) + '</code><dl>' +
-      row('하는 일', a.d) + (a.p ? row('쓰는 곳', a.p) + row('지금까지', a.r) : row('출처', WB.스킬출처[a.src] || '우리 조직')) + '<dt>부르기</dt><dd><b class="sy">' + esc(say) + '</b></dd></dl><button type="button" class="go">부르는 말 복사</button><button type="button" class="cl">닫기</button></div>';
-    d.querySelector('.cl').onclick = function () { d.close(); };
-    d.querySelector('.go').onclick = function () {
-      var b = this, no = function () { getSelection().selectAllChildren(d.querySelector('.sy')); b.textContent = '골라 두었어요. 복사해 쓰세요'; };
-      if (navigator.clipboard) navigator.clipboard.writeText(say).then(function () { b.textContent = '복사했어요'; }, no); else no();
-    };
-    d.showModal();
+  /* 스킬 쪽 — 클로드의 스킬 창처럼 「개요 · 파일」. 주소 skills.html#스킬/파일/글이름 */
+  var list = app.firstElementChild, page = document.createElement('div'), ph = document.querySelector('.ph'), top0 = 0, raw = false, opened = '', filt = '', word = '';
+  page.className = 'skp'; page.hidden = true; app.appendChild(page);
+  function link(a, p) { return '#' + encodeURIComponent(a.id) + (p == null ? '' : '/파일/' + encodeURIComponent(p)); }
+  function copy(b, s) {
+    var old = b.textContent, done = function (m) { b.textContent = m; setTimeout(function () { b.textContent = old; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(s).then(function () { done('복사했어요'); }, function () { done('복사를 못 했어요'); }); else done('복사를 못 했어요');
   }
-  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
-  app.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-i]'), f = e.target.closest('[data-f]');
-    if (b) return show(all[b.dataset.i]);
-    if (!f) return;
-    app.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', x === f); });
-    app.querySelectorAll('.t').forEach(function (t) { var a = all[t.dataset.i], v = f.dataset.f; t.classList.toggle('off', !!v && !(v === '*' ? a.star : a.src === v)); });
+  /* 파일 글은 처음 열 때만 불러온다 */
+  function load(cb) {
+    if (WB.스킬파일) return cb();
+    var s = document.createElement('script'); s.src = 'skill-files.js';
+    s.onload = cb; s.onerror = function () { WB.스킬파일 = {}; cb(); }; document.head.appendChild(s);
+  }
+  /* 마크다운 → 화면. 먼저 모두 글자로 바꾼 뒤(esc) 모양만 입힌다 */
+  function md(src, files) {
+    var keep = [], inl = function (s) {
+      s = esc(s).replace(/`([^`]+)`/g, function (_, c) {
+        keep.push(files.indexOf(c) >= 0 ? '<button type="button" class="lk" data-go="' + c + '">' + c + '</button>' : '<code>' + c + '</code>'); return '\u0001' + (keep.length - 1) + '\u0002';
+      }).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      return s.replace(/\u0001(\d+)\u0002/g, function (_, n) { return keep[n]; });
+    };
+    var L = src.split('\n'), o = [], i = 0, m;
+    var cells = function (s) { return s.trim().replace(/^\||\|$/g, '').split('|'); }, item = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
+    function items(ind) {
+      var tag = /\d/.test(item.exec(L[i])[2]) ? 'ol' : 'ul', start = parseInt(item.exec(L[i])[2], 10), h = '<' + tag + (start > 1 ? ' start="' + start + '"' : '') + '>';
+      while (i < L.length && (m = item.exec(L[i])) && m[1].length >= ind && (/\d/.test(m[2]) ? 'ol' : 'ul') === tag) {
+        h += '<li>' + inl(m[3]); i++;
+        while (i < L.length) {
+          if ((m = item.exec(L[i]))) { if (m[1].length > ind) h += items(m[1].length); else break; }
+          else if (/^\s*```/.test(L[i]) && /^\s/.test(L[i])) h += fence();
+          else if (L[i].trim() && /^\s/.test(L[i])) h += '<br>' + inl(L[i++].trim());
+          else if (!L[i].trim() && i + 1 < L.length && /^\s+\S/.test(L[i + 1])) i++;
+          else break;
+        }
+        h += '</li>';
+      }
+      return h + '</' + tag + '>';
+    }
+    function fence() { var b = [], pad = /^\s*/.exec(L[i])[0].length; i++; while (i < L.length && !/^\s*```/.test(L[i])) b.push(L[i++].slice(0, pad).trim() ? L[i - 1] : L[i - 1].slice(pad)); i++; return '<pre><code>' + esc(b.join('\n')) + '</code></pre>'; }
+    while (i < L.length) {
+      if (!L[i].trim()) i++;
+      else if (/^\s*```/.test(L[i])) o.push(fence());
+      else if ((m = /^(#{1,4})\s+(.*)/.exec(L[i]))) { var n = Math.min(5, m[1].length + 2); o.push('<h' + n + '>' + inl(m[2]) + '</h' + n + '>'); i++; }
+      else if (/^\|/.test(L[i]) && /^\|[\s:|-]+\|?\s*$/.test(L[i + 1] || '')) {
+        var t = '<div class="tw"><table><tr>' + cells(L[i]).map(function (c) { return '<th>' + inl(c.trim()) + '</th>'; }).join('') + '</tr>'; i += 2;
+        while (i < L.length && /^\|/.test(L[i])) t += '<tr>' + cells(L[i++]).map(function (c) { return '<td>' + inl(c.trim()) + '</td>'; }).join('') + '</tr>';
+        o.push(t + '</table></div>');
+      }
+      else if (/^>\s?/.test(L[i])) { var q = []; while (i < L.length && /^>\s?/.test(L[i])) q.push(inl(L[i++].replace(/^>\s?/, ''))); o.push('<blockquote>' + q.join('<br>') + '</blockquote>'); }
+      else if (item.test(L[i])) o.push(items(item.exec(L[i])[1].length));
+      else { var p = [inl(L[i++])]; while (i < L.length && L[i].trim() && !/^(#{1,4}\s|\||>|\s*```)/.test(L[i]) && !item.test(L[i])) p.push(inl(L[i++])); o.push('<p>' + p.join('<br>') + '</p>'); }
+    }
+    return o.join('');
+  }
+  function body(text, files) {
+    var f = /^---\n([\s\S]*?)\n---\n?/.exec(text), w = f && /^description:\s*(.*)$/m.exec(f[1]);
+    return (w ? '<div class="when"><b>클로드가 이 스킬을 켜는 조건</b>' + esc(w[1]) + '</div>' : '') + md(f ? text.slice(f[0].length) : text, files);
+  }
+  function tree(files, cur) {
+    var root = { d: {}, f: [] };
+    files.forEach(function (p) { var a = p.split('/'), n = root; a.slice(0, -1).forEach(function (x) { n = n.d[x] = n.d[x] || { d: {}, f: [] }; }); n.f.push([a[a.length - 1], p]); });
+    return (function draw(n, at) {
+      return n.f.map(function (x) { return '<button type="button" data-go="' + esc(x[1]) + '" aria-current="' + (x[1] === cur) + '">📄 ' + esc(x[0]) + '</button>'; }).join('') +
+        Object.keys(n.d).map(function (k) { var p = at + k + '/'; return '<details' + (p !== 'scripts/' || cur.indexOf(p) === 0 ? ' open' : '') + '><summary>📁 ' + esc(k) + '</summary>' + draw(n.d[k], p) + '</details>'; }).join('');
+    })(root, '');
+  }
+  function over(a) {
+    var row = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + v + '</dd>' : ''; }, u = WB.스킬쓰임[a.id] || ['', [], ''], o = WB.스킬원문[a.id];
+    var says = function (l) { return l.length ? '<div class="says">' + l.map(function (s) { return '<button type="button" data-say="' + esc(s) + '" title="누르면 복사">' + esc(s) + '</button>'; }).join('') + '</div>' : ''; };
+    return '<p class="lead">' + esc(a.d) + '</p>' + (a.c ? '<ol class="steps">' + a.c.map(function (s, i) { return '<li><i>' + (i + 1) + '</i>' + esc(s) + '</li>'; }).join('') + '</ol>' : '') + '<dl>' +
+      (a.k ? row('부르는 말', says([a.s])) + row('쓰는 곳', esc(a.p)) + row('지금까지', esc(a.r)) :
+        row('이럴 때', esc(u[0])) + row('이렇게 말하기', says(u[1])) + row('알아 둘 점', esc(u[2])) +
+        row('원문 보기', o ? '<a href="https://claude.ai/plugins/id/' + o + '/contents" target="_blank" rel="noopener">클로드에서 파일 열기 ↗</a><br><small>클로드에 로그인해야 보입니다</small>' : '만든 곳의 글이라 여기에 옮겨 싣지 않았습니다. 궁금하면 클로드에게 「' + esc(a.id) + ' 스킬이 무슨 일을 하는지 쉽게 설명해 줘」라고 말합니다.')) + '</dl>';
+  }
+  function route() {
+    var h = location.hash.slice(1).split('/').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } }), a = all.filter(function (x) { return x.id === h[0]; })[0];
+    if (!a) {
+      if (!page.hidden) { page.hidden = true; list.hidden = false; ph.hidden = false; scrollTo(0, top0); var b = list.querySelector('.tool[data-i="' + opened + '"],.t[data-i="' + opened + '"]'); if (b) b.focus({ preventScroll: true }); }
+      return;
+    }
+    if (a.k && !WB.스킬파일) return load(route);
+    var S = a.k && WB.스킬파일[a.id], names = S ? S.파일.map(function (f) { return f[0]; }) : [], inF = !!S && h[1] === '파일', cur = names.indexOf(h[2]) >= 0 ? h[2] : names[0], fresh = page.hidden || opened !== all.indexOf(a);
+    if (page.hidden) top0 = scrollY;
+    opened = all.indexOf(a); list.hidden = true; ph.hidden = true; page.hidden = false;
+    var text = inF ? S.파일[names.indexOf(cur)][1] : '', isMd = /\.md$/.test(cur || ''), day = S ? S.날.split('-') : 0;
+    page.innerHTML = '<button type="button" class="bk">← 내 스킬</button><div class="top"><div class="ic" aria-hidden="true">' + (a.ic || '<svg viewBox="0 0 220 150">' + (PICS[a.k] || PICS.기본) + '</svg>') + '</div><div class="nm"><h2 tabindex="-1">' + esc(a.n) + '</h2><p class="by">' + esc(a.id) + ' · ' +
+      (a.k ? '내가 만듦' + (day ? ' · ' + +day[1] + '월 ' + +day[2] + '일 고침' : '') : esc(WB.스킬출처[a.src] || '우리 조직')) + '</p></div><button type="button" class="go" data-say="' + esc(a.s || (WB.스킬쓰임[a.id] || [0, []])[1][0] || '/' + a.id) + '">부르는 말 복사</button></div>' +
+      '<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="" aria-selected="' + !inF + '">개요</button>' + (S ? '<button type="button" role="tab" data-tab="f" aria-selected="' + inF + '">파일 · ' + names.length + '</button>' : '') + '</div>' +
+      (inF ? '<div class="fx"><div class="tree">' + tree(names, cur) + '</div><div style="min-width:0"><div class="bar2"><code>' + esc(cur) + '</code>' + (isMd ? '<div class="sw"><button type="button" data-raw="" aria-pressed="' + !raw + '">미리보기</button><button type="button" data-raw="1" aria-pressed="' + raw + '">코드</button></div>' : '') + '</div>' +
+        (isMd && !raw ? '<div class="md">' + body(text, names) + '</div>' : '<pre class="raw' + (isMd ? ' wrap' : '') + '" tabindex="0">' + esc(text) + '</pre>') + '</div></div>' : over(a));
+    if (fresh) { scrollTo(0, 0); page.querySelector('h2').focus({ preventScroll: true }); }
+    page.querySelector('.bk').onclick = function () { location.hash = ''; };
+  }
+  page.addEventListener('click', function (e) {
+    var b = e.target.closest('button'), a = all[opened]; if (!b) return;
+    if (b.dataset.say) copy(b, b.dataset.say);
+    else if (b.dataset.go) location.hash = link(a, b.dataset.go);
+    else if (b.dataset.tab != null) location.hash = link(a, b.dataset.tab ? 'SKILL.md' : null);
+    else if (b.dataset.raw != null) { raw = !!b.dataset.raw; route(); }
   });
+  addEventListener('hashchange', route);
+  function sift() {
+    app.querySelectorAll('.t').forEach(function (t) { var a = all[t.dataset.i]; t.classList.toggle('off', (!!filt && !(filt === '*' ? a.star : a.src === filt)) || (a.n + a.id + a.d + (WB.스킬쓰임[a.id] || [''])[0]).toLowerCase().indexOf(word) < 0); });
+  }
+  list.querySelector('.q').addEventListener('input', function () { word = this.value.trim().toLowerCase(); sift(); });
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-i]'), f = e.target.closest('[data-f]');
+    if (b) { location.hash = link(all[b.dataset.i]); return; }
+    if (!f) return;
+    list.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', x === f); });
+    filt = f.dataset.f; sift();
+  });
+  route();
 });
 </script>
 </body>
