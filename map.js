@@ -21,6 +21,8 @@ window.MAP = {
         what: '내 작업대의 칸 전체 — 무엇이 채워졌고 무엇이 비었나' },
       { slug: 'history', label: '고친 기록', icon: '🌳', href: 'history.html', status: 'done', usage: 'live', fill: 'hand', session: 5,
         what: '언제 · 무엇을 · 얼마나 고쳤나 — 작업대가 자라는 기록(바오밥 작업대 「병합 현황」의 1인판). 고칠 때마다 클로드가 한 줄 남긴다' },
+      { slug: 'growth', label: '자기개선', icon: '🔁', href: 'growth.html', status: 'done', usage: 'live', fill: 'hand', session: 8,
+        what: '한 번에 하나만 고치고 같은 시험으로 앞뒤를 재서 나아진 것만 남긴다 — 다음에 고칠 것도 여기서 본다' },
       { slug: 'backup', label: '백업', icon: '💾', href: 'backup.html', status: 'done', usage: 'live', fill: 'auto', session: 8,
         what: '이 브라우저에 적은 자료를 파일로 받고 되살린다 — 저장이 안 되거나 자료가 깨지면 화면 위에 알림이 뜬다' }
     ] },

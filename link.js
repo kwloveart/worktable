@@ -438,14 +438,14 @@
     signedQ.사진 = demoPhotos(); signedQ.사진동의 = null; /* 6회차 견본 제작 사진 — 손님 동의 전 */
     signedQ.요청 = [{ id: 'rq1', 종류: '추가 주문', 내용: '같은 나무로 벤치 하나도 맞출 수 있을까요?', 사진: '', 이름: '가상고객 C', 시각: '2026-11-22 20:41', 상태: '목수 확인 대기', 답: '' }]; /* 6회차 견본 — 손님이 앱 「요청」에서 보낸 것 */
     signedQ.일지 = [{ id: 'lg1', 시각: '2026-11-24 18:10', 글: '실측 다시 했습니다 — 놓을 자리 폭 3,395mm · 엘리베이터 대각 2,050mm 라 상판이 들어갑니다. 바닥은 2mm 기울어 다리로 맞춥니다.', 공개: true }, { id: 'lg2', 시각: '2026-11-24 18:12', 글: '(나만 보기) 화이트오크 판재 28T 4장 · 각재 60각 4본 주문 — 목재상 12/3 입고.', 공개: false }];
-    signedQ.계약 = { 조건: { 착공일: '2026-12-07', 완공일: '2026-12-09', 지급: [{ 때: '계약할 때(계약금)', 비율: 50 }, { 때: '설치를 끝내고 함께 확인한 날(잔금)', 비율: 50 }], 하자: '1년', 특약: '콘센트 2개 이전은 전기 기사 몫(별도)' }, 상태: '서명', 보낸때: '2026-11-21 15:00',
+    signedQ.계약 = { 조건: { 착공일: '2026-12-07', 완공일: '2026-12-09', 지급: [{ 때: '계약할 때(계약금)', 비율: 50 }, { 때: '설치를 끝내고 함께 확인한 날(잔금)', 비율: 50 }], 하자: '1년', 특약: '콘센트 2개 이전은 전기 기사 몫(별도)' }, 상태: '서명', 보낸때: '2026-11-21 15:00', 제안사본: proposalCopy(signedQ.제안),
       서명: { 이름: '가상고객 C', 시각: '2026-11-21 19:40', 그림: signedQ.서명.그림 } }; signedQ.서명.그림 = null; /* 견적은 확정만, 손 서명은 계약서에 */
     signedQ.입금 = [{ 날짜: '2026-11-21', 금액: 490534, 메모: '착수금 50%' }];
     return [
       mk({ id: 'demoDraft', 문의: 'demoInq', 손님: '가상고객 A', 내용: '6인용 원목 식탁을 맞추고 싶어요.', 상태: '작성 중' }),
       (function () { var b = mk({ id: 'demoSent', 손님: '가상고객 B', 상태: '보냄', 보낸때: '2026-11-20 15:30', 보낸지문: '243b1448edfc5da00290c75e9fe3bd04f5187f130a69d4483930441db8920658' }); /* 12/1: 제안서는 견적 확정 뒤에 만든다 — B 는 견적만 보낸 상태 */ return b; })(),
       (function () { var e = mk({ id: 'demoAgreed', 손님: '가상고객 E', 상태: '수락', 동네: '평택 고덕' }); e.제안 = demoProposal('가상고객 E'); e.서명 = { 이름: '가상고객 E', 시각: '2026-11-28 20:05', 지문: '', 사본: '', 그림: null };
-        e.계약 = { 조건: { 착공일: '2026-12-14', 완공일: '2026-12-16', 지급: [{ 때: '계약할 때(계약금)', 비율: 50 }, { 때: '설치를 끝내고 함께 확인한 날(잔금)', 비율: 50 }], 하자: '1년', 특약: '' }, 상태: '보냄', 보낸때: '2026-11-29 09:30' }; return e; })(),
+        e.계약 = { 조건: { 착공일: '2026-12-14', 완공일: '2026-12-16', 지급: [{ 때: '계약할 때(계약금)', 비율: 50 }, { 때: '설치를 끝내고 함께 확인한 날(잔금)', 비율: 50 }], 하자: '1년', 특약: '' }, 상태: '보냄', 보낸때: '2026-11-29 09:30', 제안사본: proposalCopy(e.제안) }; return e; })(),
       signedQ
     ];
   }
@@ -467,7 +467,27 @@
     if (p.시작일) { var d = new Date(p.시작일 + 'T00:00:00'); d.setDate(d.getDate() + maxd - 1); end = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
     return { 착공일: p.시작일 || '', 완공일: end, 지급: [{ 때: '계약할 때(계약금)', 비율: 50 }, { 때: '설치를 끝내고 함께 확인한 날(잔금)', 비율: 50 }], 하자: '1년', 특약: '' };
   }
-  function contractSnap(q) { var c = q.계약 || {}; return JSON.stringify({ 견적: q.id, 견적확정: q.서명 ? q.서명.지문 : '', 합계: totalOf(q).합계, 조건: c.조건 || {} }); }
+  function contractSnap(q) { var c = q.계약 || {}, o = { 견적: q.id, 견적확정: q.서명 ? q.서명.지문 : '', 합계: totalOf(q).합계, 조건: c.조건 || {} }; if (c.제안사본) o.제안 = c.제안사본; return JSON.stringify(o); } /* 사본이 없는 예전 계약은 예전 방식 그대로 */
+  /* 제안서에서 손님과 약속한 내용만 뽑은 사본 — 맡긴 뒤 움직이는 것(공정 상태 · 고른 것 · 첫날 · 보낸 때)은 빼고, 그림은 짧은 지문으로 */
+  function proposalCopy(p) {
+    if (!p) return '';
+    return JSON.stringify(p, function (k, v) {
+      if (this === p && (k === '상태' || k === '보낸때' || k === '고객확인' || k === '시작일')) return undefined;
+      if (k === '고른것' || k === '바뀐때' || (k === '상태' && this.단계 !== undefined)) return undefined;
+      return typeof v === 'string' && v.indexOf('data:') === 0 ? '그림 ' + fnv(v) + ' · ' + v.length : v;
+    });
+  }
+  function proposalLocked(q) { return !!(q && q.계약 && (q.계약.상태 === '보냄' || q.계약.상태 === '서명')); }
+  /* 잠긴 제안서 — 약속한 내용은 저장된 것을 그대로 두고, 움직이는 것만 받아들인다 */
+  function keepProposal(old, neu, 계약) {
+    if (!old || !neu) return old;
+    var p = JSON.parse(JSON.stringify(old));
+    ['상태', '보낸때', '고객확인'].forEach(function (k) { if (neu[k] !== undefined) p[k] = neu[k]; });
+    (p.선택 || []).forEach(function (c, i) { var n = (neu.선택 || [])[i]; if (n && n.이름 === c.이름) c.고른것 = n.고른것; });
+    (p.공정 || []).forEach(function (s, i) { var n = (neu.공정 || [])[i]; if (n && n.단계 === s.단계 && n.상태 !== undefined) { s.상태 = n.상태; s.바뀐때 = n.바뀐때; } });
+    if (계약 && 계약.상태 === '서명' && 계약.조건 && 계약.조건.착공일) p.시작일 = 계약.조건.착공일;
+    return p;
+  }
   function contractOk(c) {
     if (!c) return '계약 조건이 없습니다';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(c.착공일 || '') || !/^\d{4}-\d{2}-\d{2}$/.test(c.완공일 || '')) return '착공일 · 완공일을 날짜로 넣어 주십시오';
@@ -561,7 +581,7 @@
     saveQuote: function (q) {
       var a = get(K_Q), i = q.id ? findQ(a, q.id) : -1;
       /* 서명된 견적은 원가 · 입금 기록만 고칠 수 있다(견적 줄 · 금액은 잠김) */
-      if (i >= 0 && a[i].서명) { a[i].사진 = q.사진 || a[i].사진; if (q.사진동의 !== undefined) a[i].사진동의 = q.사진동의; a[i].제안 = q.제안 || a[i].제안; a[i].요청 = q.요청 || a[i].요청; a[i].일지 = q.일지 || a[i].일지; a[i].계약 = q.계약 || a[i].계약; a[i].원가기록 = q.원가기록 || a[i].원가기록; a[i].원가확정 = q.원가확정 || a[i].원가확정; a[i].입금 = q.입금 || a[i].입금; if (q.완공 !== undefined) a[i].완공 = q.완공; if (q.후기 !== undefined) a[i].후기 = q.후기; put(K_Q, a); return a[i]; }
+      if (i >= 0 && a[i].서명) { a[i].사진 = q.사진 || a[i].사진; if (q.사진동의 !== undefined) a[i].사진동의 = q.사진동의; a[i].제안 = proposalLocked(a[i]) ? keepProposal(a[i].제안, q.제안, q.계약) : q.제안 || a[i].제안; a[i].요청 = q.요청 || a[i].요청; a[i].일지 = q.일지 || a[i].일지; a[i].계약 = q.계약 || a[i].계약; a[i].원가기록 = q.원가기록 || a[i].원가기록; a[i].원가확정 = q.원가확정 || a[i].원가확정; a[i].입금 = q.입금 || a[i].입금; if (q.완공 !== undefined) a[i].완공 = q.완공; if (q.후기 !== undefined) a[i].후기 = q.후기; put(K_Q, a); return a[i]; }
       if (q.줄 && !q.서명) q.항목 = build(q).항목;
       if (!q.id) q.id = id();
       if (!q.견적일) q.견적일 = today(0);
@@ -589,8 +609,10 @@
     /* 초안으로 되돌리기 — 보낸 견적을 고칠 때. 보낸 지문을 지우고, 고친 뒤 다시 보내면 새 지문이 생긴다(링크는 그대로) */
     /* 제안서 — 견적에 붙여 견적과 한 묶음으로 서명 전에 보낸다(손님은 제안서 + 견적을 보고 맡길지 정한다). 없으면 빈 제안 */
     proposal: function (qid) { var q = this.quote(qid); if (!q) return null; return q.제안 || blankProposal(q); },
-    saveProposal: function (qid, pr) { var q = this.quote(qid); if (!q || (q.상태 === '보냄' && !q.서명)) return false; q.제안 = pr; this.saveQuote(q); return true; },
-    proposalView: proposalView,
+    saveProposal: function (qid, pr) { var q = this.quote(qid); if (!q || (q.상태 === '보냄' && !q.서명) || (proposalLocked(q) && proposalCopy(q.제안) !== proposalCopy(pr))) return false; q.제안 = pr; this.saveQuote(q); return true; },
+    proposalView: proposalView, proposalLocked: proposalLocked,
+    /* 제안서가 계약서를 보낸 때와 달라졌나 — true 다름 · false 같음 · null 예전 계약이라 견줄 사본이 없음 */
+    proposalChanged: function (q) { return !proposalLocked(q) || !q.계약.제안사본 ? null : proposalCopy(q.제안) !== q.계약.제안사본; },
     /* 제안서가 손님에게 나간 상태인가 — 견적과 함께 보냈거나 서명된 견적 */
     proposalOut: function (q) { return !!(q && q.제안 && (q.서명 || q.상태 === '보냄')); },
     sendProposal: function (qid) { var q = this.quote(qid); if (!q || !q.서명) return false; q.제안 = q.제안 || blankProposal(q); q.제안.상태 = '보냄'; q.제안.보낸때 = now(); this.saveQuote(q); return true; },
@@ -654,8 +676,9 @@
     /* 계약서 — 견적이 확정(q.서명)된 뒤에만. 초안일 때만 고친다(보낸 뒤엔 「초안으로 되돌리기」) */
     saveContract: function (qid, 조건) { var q = this.quote(qid); if (!q || !q.서명) return { ok: false, why: '손님이 견적을 확정한 뒤에 계약서를 만듭니다' }; if (q.계약 && q.계약.상태 !== '초안') return { ok: false, why: '보낸 계약서는 고칠 수 없습니다 — 먼저 초안으로 되돌리세요' }; q.계약 = { 조건: 조건, 상태: '초안' }; this.saveQuote(q); return { ok: true }; },
     sendContract: function (qid) { var self = this, q = self.quote(qid); if (!q || !q.계약 || q.계약.상태 !== '초안') return Promise.resolve({ ok: false, why: '초안 계약서만 보낼 수 있습니다' }); var bad = contractOk(q.계약.조건); if (bad) return Promise.resolve({ ok: false, why: bad });
+      q.계약.제안사본 = proposalCopy(q.제안); /* 보내는 순간의 제안서를 계약 지문에 함께 묶는다 */
       return hash(contractSnap(q)).then(function (h) { q.계약.상태 = '보냄'; q.계약.보낸때 = now(); q.계약.보낸지문 = h; self.saveQuote(q); return { ok: true }; }); },
-    unsendContract: function (qid) { var q = this.quote(qid); if (!q || !q.계약 || q.계약.상태 !== '보냄') return false; q.계약.상태 = '초안'; delete q.계약.보낸지문; delete q.계약.보낸때; this.saveQuote(q); return true; },
+    unsendContract: function (qid) { var q = this.quote(qid); if (!q || !q.계약 || q.계약.상태 !== '보냄') return false; q.계약.상태 = '초안'; delete q.계약.제안사본; delete q.계약.보낸지문; delete q.계약.보낸때; this.saveQuote(q); return true; },
     /* 손님이 한집 앱에서 계약서에 서명 — 이름 + 동의 + 손 서명. 보낸 뒤 바뀐 계약서면 거절 */
     signContract: function (qid, name, 그림, agreed, 본지문) {
       var self = this, q = self.quote(qid);
@@ -668,6 +691,7 @@
       if (!/^data:image\/png;base64,/.test(String(그림 || ''))) return Promise.resolve({ ok: false, why: '서명 칸에 손가락(또는 마우스)으로 서명해 주십시오' });
       return hash(contractSnap(q)).then(function (h) {
         if (q.계약.보낸지문 && q.계약.보낸지문 !== h) return { ok: false, why: '보낸 뒤 계약서가 바뀌었습니다 — 목수에게 다시 보내 달라고 해 주세요' };
+        if (self.proposalChanged(self.quote(qid))) return { ok: false, why: '보낸 뒤 제안서가 바뀌었습니다 — 목수에게 다시 보내 달라고 해 주세요' };
         var cur = self.quote(qid); if (!cur.계약 || cur.계약.상태 !== '보냄') return { ok: false, why: cur.계약 && cur.계약.상태 === '서명' ? '이미 서명하셨습니다' : '계약서가 바뀌었습니다 — 앱을 다시 열어 주세요', done: true };
         cur.계약.상태 = '서명'; cur.계약.서명 = { 이름: String(name).trim(), 시각: now(), 지문: h, 그림: 그림, 조건: JSON.parse(JSON.stringify(cur.계약.조건)) };
         if (cur.제안 && cur.계약.조건.착공일) cur.제안.시작일 = cur.계약.조건.착공일; /* 계약서 착공일이 공정 · 「며칠째」의 기준 */

@@ -45,6 +45,15 @@ Shell.boot('계약서', '손님이 견적을 확정하면 계약서를 만들어
     h += '<div class="card"><h3 style="margin-top:0">' + E(cur.손님) + ' · ' + E(cur.공사 || '') + ' 계약서</h3>';
     if (c && c.상태 === '보냄') h += '<div class="lock">🔒 ' + E(c.보낸때) + '에 한집 앱으로 보냈습니다 — 손님이 서명할 때까지 그대로 잠겨 있습니다. 고치려면 「초안으로 되돌리기」 → 고친 뒤 다시 보냅니다.</div>';
     if (c && c.상태 === '서명') h += '<div class="lock" style="background:#eef8f1;border-color:#b9dcc4">✅ ' + E(c.서명.이름) + ' 님이 ' + E(c.서명.시각) + '에 한집 앱에서 서명했습니다. 이제 손님 앱에서 공정 · 고르기 · 요청 · 사진이 열립니다. 바뀌는 주문은 「견적」 칸에서 추가 견적으로.</div>';
+    if (ro) {
+      var ch = HG.proposalChanged(cur), sp = null; try { sp = c.제안사본 ? JSON.parse(c.제안사본) : null; } catch (e) {}
+      h += ch === true ? '<div class="lock" style="background:#fdecea;border-color:#e0a49c">⚠ <b>제안서가 계약서를 보낸 때와 다릅니다.</b> 아래 「계약서를 보낸 때의 제안서」가 약속한 내용입니다.</div>'
+        : '<p style="font-size:13px;margin:6px 0">' + (ch === false ? '✓ 제안서는 계약서를 보낸 때 그대로입니다.' : '제안서 사본을 남기기 전에 만든 계약이라, 그때 그대로인지 견줄 수 없습니다.') + '</p>';
+      if (sp) h += '<details style="font-size:13.5px;margin:0 0 8px"' + (ch ? ' open' : '') + '><summary>계약서를 보낸 때의 제안서 보기</summary><ul style="margin:6px 0;padding-left:20px;line-height:1.7">' +
+        (sp.계획 || []).map(function (x) { return '<li><b>' + E(x.공간) + '</b> · ' + E(x.구성) + ' · ' + E(x.크기) + ' · ' + E(x.마감) + '</li>'; }).join('') +
+        (sp.사양 || []).map(function (x) { return '<li>' + E(x.구분) + ' — ' + E(x.내용) + '</li>'; }).join('') +
+        '<li>포함 — ' + E((sp.포함 || []).join(' · ')) + '</li><li>별도 — ' + E((sp.별도 || []).join(' · ')) + '</li></ul></details>';
+    }
     h += '<div class="row2"><div><label class="f">착공일(실제 작업 첫날)</label><input class="i" type="date" id="c1" value="' + E(조건.착공일) + '"' + (ro ? ' disabled' : '') + '></div><div><label class="f">완공일</label><input class="i" type="date" id="c2" value="' + E(조건.완공일) + '"' + (ro ? ' disabled' : '') + '></div></div>';
     h += '<label class="f">대금 — 언제 · 비율(합 100%). 금액은 확정한 견적 합계 ' + HG.won(HG.total(cur).합계) + '에서 저절로 나눕니다</label><table class="pay">' + 조건.지급.map(function (x, i) { return '<tr><td><input class="i" data-pw="' + i + '" value="' + E(x.때) + '"' + (ro ? ' disabled' : '') + '></td><td style="width:90px"><input class="i" data-pr="' + i + '" inputmode="numeric" value="' + E(x.비율) + '"' + (ro ? ' disabled' : '') + '></td><td style="width:20px">%</td>' + (ro ? '' : '<td style="width:40px"><button class="b sm" data-pdel="' + i + '">빼기</button></td>') + '</tr>'; }).join('') + '</table>' + (ro ? '' : '<button class="b sm" id="padd">+ 대금 한 줄(중도금)</button>');
     h += '<div class="row2"><div><label class="f">하자 무상 수리 기간</label><input class="i" id="c3" value="' + E(조건.하자) + '"' + (ro ? ' disabled' : '') + '></div><div><label class="f">특약(없으면 비워 둠)</label><input class="i" id="c4" value="' + E(조건.특약) + '" placeholder="예: 콘센트 이전은 전기 기사 몫(별도)"' + (ro ? ' disabled' : '') + '></div></div>';

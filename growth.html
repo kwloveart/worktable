@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- [AI 생성 초안 - 검토 전] 자기개선 — 고치기 전에 예상을 적고, 같은 시험으로 앞뒤를 재서, 나아진 것만 남기는 기록 (자료 = growth-data.js) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자기개선</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+.loop{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.loop li{background:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5}
+.loop b{display:block;color:var(--navy);font-size:15px}
+.mt{display:grid;grid-template-columns:170px 1fr 52px;gap:4px 10px;align-items:center;font-size:14px;margin:10px 0}
+.mt .nm{grid-column:1/-1;font-weight:700;margin-top:6px}
+.bar{height:14px;background:var(--paper);border:1px solid var(--edge);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--navy)}.bar i.b4{background:#a9a294}
+.mt .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv{margin:6px 0;line-height:1.65;font-size:14.5px}.kv b{color:var(--navy)}
+.pb{list-style:none;margin:0;padding:0}.pb li{padding:8px 0;border-top:1px solid var(--edge);font-size:14.5px;line-height:1.55}.pb li:first-child{border-top:0}
+.pb small{color:var(--muted2)}.pb .k{display:inline-block;font-size:12px;border:1px solid var(--edge);border-radius:999px;padding:0 8px;margin-right:6px}
+.pb .k.big{border-color:var(--copper);color:var(--copper);font-weight:700}
+pre.ask{white-space:pre-wrap;background:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0 0}
+@media(max-width:760px){.loop{grid-template-columns:1fr}.mt{grid-template-columns:84px 1fr 52px}}
+</style>
+</head>
+<body data-slug="growth">
+<script src="growth-data.js"></script>
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="shell.js"></script>
+<script>
+Shell.boot('자기개선', '한 번에 하나만 고치고, 같은 시험으로 앞뒤를 재서, 나아진 것만 남깁니다.', function (app) {
+  var E = Shell.esc, D = window.GROWTH, W = D.바퀴.slice().reverse(), P = D.문제;
+  function of(s) { return P.filter(function (p) { return p.상태 === s; }); }
+  function stat(l, v, u, s) { return '<div class="stat"><span class="l">' + l + '</span><span class="v">' + v + '<small>' + u + '</small></span><span class="s">' + s + '</span></div>'; }
+  function row(n, x, all, c) { return '<span>' + n + '</span><div class="bar"><i class="' + c + '" style="width:' + (all ? x / all * 100 : 0) + '%"></i></div><span class="v">' + x + ' / ' + all + '</span>'; }
+  function list(t, s, sub) { var a = of(s); return '<div class="card"><h2>' + t + ' <small>' + a.length + '가지 · ' + sub + '</small></h2><ul class="pb">' + a.map(function (p) { return '<li><span class="k' + (p.크기 === '막힘' ? ' big' : '') + '">' + E(p.크기) + '</span>' + E(p.이름) + (p.메모 ? ' <small>— ' + E(p.메모) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>'; }
+  var h = '<div class="grid stats">' + stat('돌린 바퀴', D.바퀴.length, '바퀴', '한 바퀴에 하나만 고침') + stat('고친 문제', of('고침').length, '가지', '찾은 문제 ' + P.length + '가지 가운데') +
+    stat('바로 고칠 수 있는 것', of('다음').length, '가지', '다음 바퀴 후보') + stat('내가 정할 것', of('정하기').length, '가지', '정해야 고칠 수 있음') + '</div>';
+  h += '<div class="card"><h2>한 바퀴 도는 차례</h2><ol class="loop">' + [['1. 고르기', '문제 하나를 고른다'], ['2. 예상 적기', '시험지와 예상을 먼저 적고 봉인한다'], ['3. 고치기', '그 하나만 고친다'], ['4. 다시 재기', '같은 시험지로 앞뒤를 견준다'], ['5. 남기기', '나아졌으면 남기고, 아니면 되돌린다']].map(function (x) { return '<li><b>' + x[0] + '</b>' + x[1] + '</li>'; }).join('') + '</ol></div>';
+  W.forEach(function (w) {
+    h += '<div class="card"><h2>' + w.번호 + '번째 바퀴 · ' + E(w.제목) + ' <small>' + E(w.날짜) + '</small></h2>' +
+      '<p class="kv"><b>문제</b> ' + E(w.문제) + '</p><p class="kv"><b>고른 까닭</b> ' + E(w.고른까닭) + '</p><p class="kv"><b>고친 것</b> ' + E(w.고친것) + '</p>' +
+      '<div class="mt">' + w.시험.map(function (t) { return '<span class="nm">' + E(t.이름) + ' <small>(예상 ' + t.예상 + ' / ' + t.모두 + ')</small></span>' + row('고치기 전', t.전, t.모두, 'b4') + row('고친 뒤', t.후, t.모두, ''); }).join('') + '</div>' +
+      '<p class="kv"><b>판정</b> ' + E(w.판정) + ' · ' + (w.확인 ? '내가 확인함 ' + E(w.확인) : '내 확인을 기다림') + '</p><p class="kv"><b>배운 것</b> ' + E(w.배운것) + '</p></div>';
+  });
+  h += list('다음 바퀴 후보', '다음', '클로드가 바로 고칠 수 있음') + list('내가 먼저 정할 것', '정하기', '정하면 고칠 수 있음') + list('고친 것', '고침', '시험까지 마침');
+  h += '<div class="tip"><b>다음 바퀴 돌리기</b> — 클로드에게 이렇게 말합니다.<pre class="ask">lovecat/자기개선/차례.md 를 보고 다음 바퀴를 돌려 줘.</pre><p style="margin:8px 0 0">저절로 돌지는 않습니다. 인터넷에 올리기 · 결제 · 삭제 · 메일 보내기는 늘 내가 정합니다.</p></div>';
+  app.innerHTML = h;
+});
+</script>
+</body>
+</html>
