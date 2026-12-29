@@ -13,8 +13,10 @@
  */
 (function (root) {
   var K_IN = 'mabeop.inbox', K_Q = 'mabeop.quotes';
-  function get(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } }
-  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  /* 읽기 · 쓰기는 safe.js 가 맡는다 — 실패하면 화면에 알리고, 깨진 자료는 덮어쓰지 않는다 */
+  var Safe = root.Safe;
+  function get(k) { return Safe.read(k, []); }
+  function put(k, v) { return Safe.write(k, v); }
   function id() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function now() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
@@ -504,7 +506,7 @@
     return h + '</div>';
   }
   function fillDemoHashes() {
-    var qs = get(K_Q), todo = [];
+    var qs = get(K_Q), todo = [], was = localStorage.getItem(K_Q);
     qs.forEach(function (q) {
       if (!q.견본) return;
       if (q.서명 && !q.서명.지문) todo.push(hash(snapshotOf(q)).then(function (h) { q.서명.지문 = h; q.서명.사본 = snapshotOf(q); }));
@@ -516,15 +518,20 @@
         if (q.계약.상태 === '보냄' && !q.계약.보낸지문) t2.push(hash(contractSnap(q)).then(function (h) { q.계약.보낸지문 = h; }));
         if (q.계약.상태 === '서명' && q.계약.서명 && !q.계약.서명.지문) t2.push(hash(contractSnap(q)).then(function (h) { q.계약.보낸지문 = h; q.계약.서명.지문 = h; }));
       });
+      todo = todo.concat(t2);
       return Promise.all(t2);
-    }).then(function () { put(K_Q, qs); try { window.dispatchEvent(new Event('hg-ready')); } catch (e) {} });
+    }).then(function () {
+      if (todo.length && localStorage.getItem(K_Q) !== was) return fillDemoHashes(); /* 그사이 다른 것이 저장됐으면 덮어쓰지 않고 다시 읽는다 */
+      if (todo.length) put(K_Q, qs);
+      try { window.dispatchEvent(new Event('hg-ready')); } catch (e) {} });
   }
   function seedDemo(force) {
     try {
       if (!force && localStorage.getItem('mabeop.demo') === DEMO_VER) return;
       var ids = {}, qs = get(K_Q).filter(function (q) { return !(q.id && q.id.indexOf('demo') === 0); });
       var is = get(K_IN).filter(function (x) { return !(x.id && x.id.indexOf('demo') === 0); });
-      put(K_Q, qs.concat(demoQuotes())); put(K_IN, is.concat(demoInquiries()));
+      if (Safe.broken().length) return; /* 깨진 자료가 있으면 견본을 넣지 않는다 */
+      if (!put(K_Q, qs.concat(demoQuotes())) || !put(K_IN, is.concat(demoInquiries()))) return;
       localStorage.setItem('mabeop.demo', DEMO_VER);
       fillDemoHashes();
     } catch (e) {}
@@ -573,7 +580,8 @@
       if (!q || q.서명) return Promise.resolve(q);
       if (q.줄) q.항목 = build(q).항목; /* 보내는 순간의 줄 계산으로 지문을 만든다 */
       return hash(snapshotOf(q)).then(function (h) {
-        q.상태 = '보냄'; q.보낸지문 = h; q.보낸때 = now(); if (q.제안) { q.제안.상태 = '견적과 함께 보냄'; q.제안.보낸때 = q.보낸때; } self.saveQuote(q);
+        q.상태 = '보냄'; q.보낸지문 = h; q.보낸때 = now(); if (q.제안) { q.제안.상태 = '견적과 함께 보냄'; q.제안.보낸때 = q.보낸때; } var f = Safe.fails(); self.saveQuote(q);
+        if (Safe.fails() !== f) return q; /* 저장이 안 됐으면 문의 단계도 바꾸지 않는다 */
         if (q.문의) self.setInquiry(q.문의, { 상태: '견적 보냄' });
         return q;
       });
@@ -700,4 +708,17 @@
     /* 만든가구 → 걸린 시간 합계(「8시간」 같은 글에서 숫자만) */
     hours: function (list) { return (list || []).reduce(function (t, g) { var m = /([\d.]+)/.exec(g.걸린시간 || ''); return t + (m ? Number(m[1]) : 0); }, 0); }
   };
+
+  /* 저장이 안 됐는데 「됐습니다」라고 답하지 않게 — 부르는 사이에 저장이 실패했으면 답을 바꾼다 */
+  Object.keys(root.HG).forEach(function (n) {
+    var fn = root.HG[n]; if (typeof fn !== 'function') return;
+    root.HG[n] = function () {
+      var f = Safe.fails(), r = fn.apply(this, arguments);
+      function fix(x) {
+        if (Safe.fails() === f) return x;
+        return x === true ? false : x && x.ok === true ? { ok: false, why: '저장하지 못했습니다. ' + Safe.why() } : x;
+      }
+      return r && typeof r.then === 'function' ? r.then(fix) : fix(r);
+    };
+  });
 })(window);

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- 백업 — 이 브라우저에 적은 자료를 파일로 받고 되살리는 칸 (일은 safe.js 가 합니다) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>백업</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+.bk-go{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.bk-go .btn-fix{min-height:44px;font-size:15px}
+.bk-2{background:#fff;color:var(--copper);border:1px solid var(--edge-strong)}
+.bk-2:hover{background:var(--hover)}
+.bk-file{display:block;margin-top:10px;font:inherit;max-width:100%}
+#say:empty{display:none}
+</style>
+</head>
+<body data-slug="backup">
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="shell.js"></script>
+<script src="safe.js"></script>
+<script>
+Shell.boot('백업', '이 브라우저에 적은 자료를 파일로 받아 두고, 잃어버렸을 때 되살립니다.', function (app) {
+  var S = Shell, esc = S.esc, picked = null, said = '';
+  function size(n) { return n < 1024 ? n + '자' : Math.round(n / 1024).toLocaleString('ko-KR') + '천 자'; }
+  function cnt(x) { return x.없음 ? '없음' : x.깨짐 ? '깨짐' : x.건 == null ? '있음' : x.건 + '건'; }
+  function day(s) { var d = new Date(s); return isNaN(d) ? '모름' : d.toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }); }
+  function stamp() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); }
+  function save(label) {
+    var a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(Safe.make(), null, 1)], { type: 'application/json' }));
+    a.href = u; a.download = '작업대_' + label + '_' + stamp() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    return a.download;
+  }
+  function draw() {
+    var all = [], h = '', last = null;
+    try { all = Safe.list(); last = localStorage.getItem(Safe.LAST); } catch (e) { app.innerHTML = '<div class="note"><b>이 브라우저가 저장을 막고 있습니다.</b> 비공개 창이 아닌 보통 창에서 열어 주세요.</div>'; return; }
+    var bad = all.filter(function (x) { return x.깨짐; });
+    h += '<div class="note" id="say" role="status">' + esc(said) + '</div>';
+    if (bad.length) h += '<section class="card warn"><h2>깨진 자료가 있습니다</h2><p>덮어쓰지 않고 그대로 두었습니다. 백업 파일이 있으면 아래에서 되살리세요. 없으면 옆으로 옮겨 두고 새로 적을 수 있습니다. 옮겨도 지워지지 않습니다.</p><div class="bk-go">' +
+      bad.map(function (x) { return '<button type="button" class="btn-fix bk-2" data-aside="' + esc(x.key) + '">「' + esc(x.이름) + '」 옆으로 옮기기</button>'; }).join('') + '</div></section>';
+    h += S.card('백업 파일 받기', '<p>마지막으로 받은 때: <b>' + (last ? esc(day(last)) : '아직 없음') + '</b></p><div class="bk-go"><button type="button" class="btn-fix" id="make"' + (all.length ? '' : ' disabled') + '>백업 파일 받기</button></div>' +
+      '<p class="legend" style="margin-top:10px">파일에는 손님 이름 · 연락처 · 금액이 들어 있을 수 있습니다. 남에게 보내거나 인터넷에 올리지 마세요. 로그인 정보는 넣지 않습니다.</p>');
+    h += S.card('되살리기', '<p>받아 둔 백업 파일을 고르면, 바뀔 것을 먼저 보여 드립니다.</p><input class="bk-file" type="file" id="file" accept=".json,application/json" aria-label="백업 파일 고르기"><div id="plan"></div>');
+    h += S.card('지금 저장된 것', all.length ? '<table><tr><th>자료</th><th>얼마나</th><th>크기</th></tr>' + all.map(function (x) { return '<tr><td>' + esc(x.이름) + '</td><td>' + (x.깨짐 ? '<b class="down">깨짐</b>' : cnt(x)) + '</td><td>' + size(x.크기) + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">이 브라우저에 저장한 자료가 아직 없습니다.</div>');
+    h += '<div class="tip"><b>알아 둘 것</b><br>· 자료는 <b>지금 이 브라우저</b>에만 있습니다. 컴퓨터에서 파일로 연 작업대, 인터넷 작업대, 휴대폰은 저장 칸이 서로 다릅니다. 쓰는 곳마다 따로 받으세요.<br>· 내 홈페이지로 들어온 문의는 수파베이스 창고에 있어서 이 파일에 들어가지 않습니다.<br>· data.js 에 적은 자료는 작업대 폴더에 있어서 여기서 백업하지 않습니다.</div>';
+    app.innerHTML = h;
+  }
+  function plan() {
+    var ks = Object.keys(picked.자료), rows = ks.map(function (k) { var a = Safe.look(k, localStorage.getItem(k)), b = Safe.look(k, picked.자료[k]); return '<tr><td>' + esc(b.이름) + '</td><td>' + cnt(a) + '</td><td>' + (b.깨짐 ? '깨져 있어 건너뜀' : cnt(b)) + '</td></tr>'; });
+    document.getElementById('plan').innerHTML = '<p style="margin-top:12px">받아 둔 때: <b>' + esc(day(picked.만든때)) + '</b></p><table><tr><th>자료</th><th>지금</th><th>되살린 뒤</th></tr>' + rows.join('') + '</table>' +
+      '<p style="margin-top:10px"><b>지금 것이 백업한 때의 것으로 바뀝니다.</b> 그 뒤에 적은 것은 사라지므로, 누르면 지금 자료를 먼저 파일로 받습니다.</p><div class="bk-go"><button type="button" class="btn-fix" id="back">이 백업으로 되살리기</button><button type="button" class="btn-fix bk-2" id="no">그만두기</button></div>';
+  }
+  app.addEventListener('change', function (e) {
+    if (e.target.id !== 'file' || !e.target.files[0]) return;
+    picked = null; document.getElementById('plan').innerHTML = '';
+    e.target.files[0].text().then(function (t) { picked = Safe.open(t); document.getElementById('say').textContent = ''; plan(); }).catch(function (x) { document.getElementById('say').textContent = x.message + '. 아무것도 바꾸지 않았습니다.'; });
+  });
+  app.addEventListener('click', function (e) {
+    var t = e.target, k = t.getAttribute('data-aside');
+    if (k) { said = Safe.setAside(k) ? '옆으로 옮겼습니다. 이제 새로 적을 수 있습니다.' : '옮기지 못했습니다. 깨진 자료는 그대로 있습니다.'; draw(); return; }
+    if (t.id === 'make') { var n = save('백업'); try { localStorage.setItem(Safe.LAST, new Date().toISOString()); } catch (x) {} said = '「' + n + '」 파일을 내려받기 폴더로 보냈습니다. 파일이 있는지 한번 확인해 주세요.'; draw(); return; }
+    if (t.id === 'no') { picked = null; draw(); return; }
+    if (t.id === 'back' && picked) {
+      if (!confirm('지금 자료를 백업 파일의 것으로 바꿀까요?')) return;
+      if (Safe.list().length) save('되살리기직전');
+      try { said = Safe.restore(picked) + '가지 자료를 되살렸습니다.'; } catch (x) { said = x.message + '.'; }
+      picked = null; draw(); scrollTo(0, 0);
+    }
+  });
+  draw();
+});
+</script>
+</body>
+</html>

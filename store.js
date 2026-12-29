@@ -26,9 +26,11 @@
   var TABLE = 'wb_rows', KEY = 'kiwoong.worktable.rows.v1';
 
   /* ── 저장 장소 1: 이 브라우저 ── */
+  function keep(a) { if (!root.Safe.write(KEY, a, true)) throw new Error(root.Safe.why()); } /* 까닭은 적는 창이 보여 준다 */
   var local = {
     read: function () {
-      var t = localStorage.getItem(KEY), a = t ? JSON.parse(t) : [];
+      var t = localStorage.getItem(KEY), a = [];
+      try { if (t) a = JSON.parse(t); } catch (e) { throw new Error('저장된 자료가 깨져 있어 그대로 두었습니다. 「백업」 화면에서 되살릴 수 있습니다'); }
       if (!Array.isArray(a)) throw new Error('저장된 자료의 모양이 이상합니다');
       return a;
     },
@@ -37,11 +39,11 @@
       var a = local.read(); /* 읽지 못하면 여기서 멈춘다 — 있던 자료를 덮어쓰지 않으려고 */
       var row = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), kind: kind, data: data, created_at: new Date().toISOString() };
       a.push(row);
-      localStorage.setItem(KEY, JSON.stringify(a));
+      keep(a);
       return row;
     },
     remove: function (id) {
-      localStorage.setItem(KEY, JSON.stringify(local.read().filter(function (r) { return r.id !== id; })));
+      keep(local.read().filter(function (r) { return r.id !== id; }));
     }
   };
 

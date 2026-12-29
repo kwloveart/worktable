@@ -79,8 +79,8 @@
   function days(a, b) { return Math.round((d0(b) - d0(a)) / 86400000); }
   function md(s) { var d = d0(s); return (d.getMonth() + 1) + '/' + d.getDate(); }
   function sum(a, f) { return a.reduce(function (t, x) { return t + (f ? f(x) : x); }, 0); }
-  function local(k, def) { try { var v = JSON.parse(localStorage.getItem('mabeop.money.' + k)); return v == null ? def : v; } catch (e) { return def; } }
-  function save(k, v) { try { localStorage.setItem('mabeop.money.' + k, JSON.stringify(v)); } catch (e) {} }
+  function local(k, def) { return window.Safe.read('mabeop.money.' + k, def); }
+  function save(k, v) { return window.Safe.write('mabeop.money.' + k, v); }
   function note() { return '<p class="hint mnote">🧪 견본 숫자입니다(가상 · ' + md(MD.기준일) + ' 기준). 7회차 연습 파일의 한결 숫자와 다릅니다 — 연습은 클로드로 직접 계산합니다.</p>'; }
   function stat(l, v, u, s, tone, href) { return S.stat(l, v, u, s, tone, href); }
 
@@ -387,7 +387,7 @@
 
   P.risk = function () {
     var RISKS = [['vat', '부가세를 번 돈으로 센다', '받은 돈의 1/11은 남의 돈', 'vat.html'], ['bill', '청구한 돈을 받은 돈으로 센다', '「보냈다」와 「받았다」는 다른 칸', 'receive.html'], ['book', '적어 둔 이익과 통장이 다르다', '다르면 통장이 맞다', 'cash.html#flow'], ['quote', '견적에서 빠진 줄로 손해 본다', '운반 · 폐기물 · 소모품 · 주차 · 식대 · 보양', 'pl.html'], ['tool', '공구값을 나눠 보지 않는다', '공구는 몇 년 쓰는 자산 — 닳는 값', 'pl.html#dep']];
-    var pick = localStorage.getItem('mabeop.money.risk') || '';
+    var pick = local('risk', '');
     return '<section class="card risk" id="risk"><h2>내가 넘어질 곳 하나 <small>바오밥이 돈에서 넘어진 다섯 곳 중</small></h2>' +
       RISKS.map(function (r) { return '<label class="' + (pick === r[0] ? 'on' : '') + '"><input type="radio" name="risk" value="' + r[0] + '"' + (pick === r[0] ? ' checked' : '') + '><span><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + ' · <a href="' + r[3] + '">이 칸에서 보기 ›</a></small></span></label>'; }).join('') +
       '<p class="hint" style="margin-top:8px">고른 것은 이 브라우저에만 남습니다(연습).</p></section>';
@@ -431,12 +431,12 @@
       var del = t.getAttribute('data-del');
       if (del != null) { var a = tools().slice(); a.splice(Number(del), 1); save('tools', a); paint(); return; }
       if (t.id === 'toolAdd') { var b = tools().slice(); b.push({ 이름: '새 공구', 산값: 500000, 산날: MD.기준일.slice(0, 7) + '-01', 햇수: 5 }); save('tools', b); paint(); return; }
-      if (t.id === 'toolReset') { localStorage.removeItem('mabeop.money.tools'); paint(); return; }
+      if (t.id === 'toolReset') { window.Safe.remove('mabeop.money.tools'); paint(); return; }
     });
     app.addEventListener('change', function (e) {
       var t = e.target; if (!t) return;
       if (t.name === 'risk') {
-        localStorage.setItem('mabeop.money.risk', t.value);
+        if (!save('risk', t.value)) { t.checked = false; return; }
         [].forEach.call(app.querySelectorAll('.risk label'), function (l) { l.classList.toggle('on', l.querySelector('input').checked); });
         return;
       }

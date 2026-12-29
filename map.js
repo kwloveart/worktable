@@ -20,7 +20,9 @@ window.MAP = {
       { slug: 'map', label: '작업대 지도', icon: '🗺', href: 'map.html', status: 'done', usage: 'live', fill: 'auto', session: 2,
         what: '내 작업대의 칸 전체 — 무엇이 채워졌고 무엇이 비었나' },
       { slug: 'history', label: '고친 기록', icon: '🌳', href: 'history.html', status: 'done', usage: 'live', fill: 'hand', session: 5,
-        what: '언제 · 무엇을 · 얼마나 고쳤나 — 작업대가 자라는 기록(바오밥 작업대 「병합 현황」의 1인판). 고칠 때마다 클로드가 한 줄 남긴다' }
+        what: '언제 · 무엇을 · 얼마나 고쳤나 — 작업대가 자라는 기록(바오밥 작업대 「병합 현황」의 1인판). 고칠 때마다 클로드가 한 줄 남긴다' },
+      { slug: 'backup', label: '백업', icon: '💾', href: 'backup.html', status: 'done', usage: 'live', fill: 'auto', session: 8,
+        what: '이 브라우저에 적은 자료를 파일로 받고 되살린다 — 저장이 안 되거나 자료가 깨지면 화면 위에 알림이 뜬다' }
     ] },
     { key: 'time', title: '시간', short: '시간', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', cells: [
       { slug: 'time', label: '시간 집계', icon: '⏱️', href: 'time.html', status: 'done', usage: 'live', fill: 'hand', session: 2,

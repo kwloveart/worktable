@@ -47,6 +47,7 @@
 <body data-slug="inbox">
 <script src="data.js"></script>
 <script src="map.js"></script>
+<script src="safe.js"></script>
 <script src="link.js"></script>
 <script src="shell.js"></script>
 <script src="cloud.js"></script>
@@ -142,8 +143,9 @@ Shell.boot('문의함', '내 홈페이지 「문의하기」로 들어온 문의
       var x = HG.inbox().filter(function (i) { return i.id === q; })[0], f = x.현장 || {};
       var info = [f.공간 && ('공간 ' + f.공간), f.치수 && ('치수 ' + f.치수), f.마감 && ('마감 ' + f.마감), f.때 && ('시기 ' + f.때)].filter(Boolean).join(' · ');
       var ck = x.체크 || null, ckInfo = ck ? [ck.유형, ck.면적, ck.범위, ck.거주, ck.시기 && '시작 ' + ck.시기, ck.예산 && '예산 ' + ck.예산].filter(Boolean).join(' · ') : '';
-      var nq = HG.saveQuote({ 문의: x.id, 손님: x.이름, 동네: x.동네, 공사: x.종류, 내용: (x.내용 || '') + (ckInfo ? '\n[기본 안] ' + ckInfo : '') + (info ? '\n[현장 확인] ' + info : ''), 상태: '작성 중',
+      var f0 = Safe.fails(), nq = HG.saveQuote({ 문의: x.id, 손님: x.이름, 동네: x.동네, 공사: x.종류, 내용: (x.내용 || '') + (ckInfo ? '\n[기본 안] ' + ckInfo : '') + (info ? '\n[현장 확인] ' + info : ''), 상태: '작성 중',
         항목: [{ 이름: '재료비', 설명: '', 금액: 0 }], 줄: HG.linesFromCheck(ck) });
+      if (Safe.fails() !== f0) return; /* 견적이 저장되지 않았으면 여기서 멈춘다 — 알림은 safe.js 가 띄운다 */
       HG.setInquiry(x.id, { 상태: '견적 작성 중', 견적: nq.id });
       location.href = 'quote.html#' + nq.id;
     }
