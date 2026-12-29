@@ -22,7 +22,7 @@
 .sk .m{background:var(--mine)}.sk .g{background:var(--given)}
 .sk .wall{background:var(--navy);border-radius:16px;padding:22px;margin-bottom:16px}
 .sk .wall h2{color:#fff}.sk .wall>p{color:#D5DDD4;margin:2px 0 16px;font-size:13.5px}
-.sk .mine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.sk .mine{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .sk .tool{background:var(--paper);border:0;border-radius:13px;padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
 .sk .tool:hover{transform:translateY(-4px)}
 .sk .tool svg{display:block;width:100%;height:auto;background:#EFE3D0}
@@ -88,11 +88,30 @@
 .sk .q{width:100%;max-width:340px;border:1px solid var(--edge-strong);border-radius:10px;background:#fff;padding:8px 13px;font:inherit;margin-bottom:14px}
 @container (max-width:700px){.skp .fx{grid-template-columns:1fr}.skp .tree{border-right:0;border-bottom:1px solid var(--edge);max-height:210px}.skp .md{padding:16px 16px 24px}}
 @container (max-width:480px){.skp dl{grid-template-columns:1fr;gap:2px}.skp dd{margin-bottom:14px}.skp .ic{width:92px;height:66px}.skp h2{font-size:24px}}
+/* 스킬나무 */
+.sk .bar1{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 12px}.sk .bar1 .q{margin:0;flex:1 1 200px}
+.sk .vw{display:flex;background:var(--chip);border-radius:11px;padding:3px}.sk .vw button{border:0;background:none;border-radius:9px;padding:6px 16px;font-weight:600}.sk .vw [aria-pressed=true]{background:var(--navy);color:#fff}
+.sk .key{display:flex;flex-wrap:wrap;gap:6px 20px;margin:14px 0 4px;padding:0;list-style:none;font-size:13px;color:var(--muted)}.sk .key li{display:flex;align-items:center;gap:7px}
+.sk .key i{width:18px;height:18px;flex:none;box-sizing:border-box}.sk .key .k1{border-radius:50%;background:#EFE3D0;border:3px solid var(--mine)}.sk .key .k2{border-radius:60% 4px 60% 4px;background:#D6E8DC;border:1.5px solid var(--given)}.sk .key .k3{border-radius:50%;border:2px dashed #8d8877}
+.sk .wood{position:relative;margin:0 auto 10px}.sk .wood>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sk .wood button{position:absolute;border:0;background:none;padding:0;display:flex;align-items:center;transition:opacity .15s}
+.sk .leaf{width:84px;flex-direction:column;gap:3px;font-size:12.5px;font-weight:500;line-height:1.25;text-align:center}
+.sk .leaf.up{flex-direction:column-reverse}
+.sk .leaf span{position:relative;width:50px;height:50px;flex:none;display:grid;place-items:center;font-size:23px;background:#D6E8DC;border:1.5px solid var(--given);border-radius:62% 6px 62% 6px;transition:transform .15s}
+.sk .leaf.l span{border-radius:6px 62% 6px 62%}.sk .leaf.star span{background:#F6D9A8;border-color:var(--mine)}.sk .leaf em{position:absolute;top:-9px;right:-6px;font-style:normal;font-size:15px;color:var(--mine)}.sk .leaf.up em{top:auto;bottom:-7px}
+.sk .leaf:hover span,.sk .fruit:hover .ball{transform:scale(1.09)}
+.sk .fruit{width:150px;flex-direction:column;gap:5px;text-align:center}
+.sk .ball{display:grid;place-items:center;border-radius:50%;background:#EFE3D0;border:5px solid var(--mine);overflow:hidden;box-sizing:border-box;transition:transform .15s}.sk .ball svg{width:92%}
+.sk .fruit>b{background:var(--cream);border-radius:9px;padding:1px 9px;font:700 18px/1.35 var(--font-display);color:var(--navy)}.sk .fruit>small{background:var(--cream);border-radius:7px;padding:0 8px;font-size:12.5px;color:var(--muted)}
+.sk .fruit.hid .ball{border:3px dashed #8d8877;background:#ECE9E0}.sk .fruit.hid svg{filter:grayscale(1);opacity:.55}.sk .fruit.hid>b{color:var(--muted)}
+.sk .bn{position:absolute;transform:translateY(-50%);background:#8A5F38;color:#fff;border-radius:99px;padding:3px 13px;font-size:13px;font-weight:600;white-space:nowrap;line-height:1.5}.sk .bn.own{background:var(--mine)}
+.sk .wood .off,.sk .tool.off{opacity:.16}
 @container (max-width:620px){
   .sk .sum{grid-template-columns:1fr auto;gap:12px}.sk .dots{grid-column:1/-1;grid-row:2}.sk .sum b{font-size:36px}
   .sk .flow{grid-template-columns:1fr;gap:6px}.sk .flow svg{transform:rotate(90deg);height:26px}
   .sk .wall{padding:18px 14px}.sk .shelf{flex-basis:100%}
 }
+@container (max-width:900px){.sk .mine{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container (max-width:640px){.sk .mine{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:440px){.sk .mine{grid-template-columns:1fr}.sk .tool{flex-direction:row}.sk .tool svg{width:38%;flex:none}}
 @media(prefers-reduced-motion:reduce){.sk *{transition:none!important}}
@@ -113,7 +132,7 @@ sim:man(52,50,'#8C4201')+man(110,38,'#35806A')+man(168,50,'#D8A65C')+'<circle cx
 jj:'<path d="M50 88c0-28 26-44 58-44 12 0 22 2 31 7l18-10-2 22c7 6 11 12 13 20h12v22h-15c-5 8-11 14-19 18v14h-18v-9c-12 2-26 2-38 0v9H72v-15c-14-8-22-19-22-34z" fill="#E7B98C" stroke="#1F3B30" stroke-width="3" stroke-linejoin="round"/><path d="M92 58h28" '+L+'/><circle cx="148" cy="78" r="3.5" fill="#1F3B30"/><path d="M50 84c-10 0-14-8-8-14" '+L+'/><circle cx="106" cy="26" r="14" fill="#D8A65C" stroke="#1F3B30" stroke-width="3"/><path d="M106 20v12" '+L+'/>',
 기본:'<path d="M60 58h100v66H60zM88 58V44h44v14M60 84h100" '+W+'/><path d="M102 78h16v14h-16z" fill="#B0590F" stroke="#1F3B30" stroke-width="3"/>'};
 
-Shell.boot('내 스킬', '내가 만든 스킬과 받아서 쓰는 스킬. 카드를 누르면 그 스킬의 내용이 열립니다.', function (app) {
+Shell.boot('내 스킬', '아래 가지의 잎은 받아서 쓰는 스킬, 꼭대기 열매는 내가 만든 스킬. 누르면 내용이 열립니다.', function (app) {
   var esc = Shell.esc, all = [], PICS = pic;
   WB.내스킬.forEach(function (m) { all.push(m); });
   var nm = all.length, shelf = function (g) {
@@ -125,24 +144,25 @@ Shell.boot('내 스킬', '내가 만든 스킬과 받아서 쓰는 스킬. 카�
   var org = WB.조직스킬.length ? '<div class="shelves" style="margin-bottom:24px">' + WB.조직스킬.map(shelf).join('') + '</div>' :
     '<div class="org"><svg viewBox="0 0 52 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 3" aria-hidden="true"><path d="M4 42V16L26 4l22 12v26zM19 42V28h14v14"/></svg><p><b>우리 조직이 올린 스킬은 찾지 못했어요</b><br>생기면 여기에 걸어 둡니다.</p></div>';
   var shelves = WB.받은스킬.map(shelf).join('');
-  var count = function (v) { return all.filter(function (a, i) { return i >= nm && (!v || (v === '*' ? a.star : a.src === v)); }).length; };
-  var filters = [['', '전체'], ['*', '★ 추천']].concat(Object.keys(WB.스킬출처).map(function (k) { return [k, WB.스킬출처[k]]; }));
+  var count = function (v) { return all.filter(function (a, i) { return v === 'M' ? i < nm : !v || i >= nm && ( v === '*' ? a.star : a.src === v); }).length; };
+  var filters = [['', '전체'], ['M', '내 전용'], ['*', '★ 추천']].concat(Object.keys(WB.스킬출처).map(function (k) { return [k, WB.스킬출처[k]]; }));
 
   app.innerHTML = '<div class="sk"><div class="sum"><span><i class="m"></i>내 전용 <b>' + nm + '</b></span><div class="dots">' +
     all.map(function (a, i) { return '<button type="button" class="' + (i < nm ? 'm' : 'g') + '" data-i="' + i + '" title="' + esc(a.n) + '" aria-label="' + esc(a.n) + '"></button>'; }).join('') +
     '</div><span><b>' + (all.length - nm) + '</b> 조직 · 기본 제공 <i class="g"></i></span></div>' +
+    '<div class="bar1"><div class="vw" role="group" aria-label="보는 모양"><button type="button" data-v="tree" aria-pressed="true">나무</button><button type="button" data-v="shelf" aria-pressed="false">선반</button></div><input class="q" type="search" placeholder="스킬 찾기 (예: 문서, 예약)" aria-label="스킬 찾기"></div><div class="f">' +
+    filters.map(function (x, i) { return '<button type="button" data-f="' + x[0] + '" aria-pressed="' + !i + '">' + esc(x[1]) + ' ' + count(x[0]) + '</button>'; }).join('') + '</div>' +
+    '<div class="vtree"><ul class="key"><li><i class="k1"></i>내가 만든 스킬. 쓴 기록이 많을수록 커요</li><li><i class="k2"></i>받아서 쓰는 스킬</li><li><b style="color:var(--mine)">★</b>내 일에 쓸 만한 것</li><li><i class="k3"></i>이름이 겹쳐 가려진 것</li></ul><div class="wood"></div></div><div class="vshelf" hidden style="margin-top:20px">' +
     '<section class="wall"><h2>내 전용 스킬</h2><p>내가 만들고, 내가 고칠 수 있는 공구</p><div class="mine">' + WB.내스킬.map(function (m, i) {
       return '<button type="button" class="tool" data-i="' + i + '"><svg viewBox="0 0 220 150" aria-hidden="true">' + (PICS[m.k] || PICS.기본) + '</svg><div><span><strong>' + esc(m.n) + '</strong> <small>' + esc(m.id) + '</small></span><p>' + esc(m.d) + '</p><span class="place">' + (m.p === '어디서나' ? '🌍' : '📁') + ' ' + esc(m.p) + '</span><span class="say">“' + esc(m.s) + '”</span></div></button>';
-    }).join('') + '</div></section><div class="flow" aria-label="이어 쓰는 차례"><div><span>본뜨기</span><b>모사팀 · 카피팀</b></div><svg viewBox="0 0 40 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h32M27 4l8 7-8 7"/></svg><div><span>쓰기 전에 점검</span><b>시뮬레이션팀</b></div><svg viewBox="0 0 40 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h32M27 4l8 7-8 7"/></svg><div><span>마치고 창 정리</span><b>짠돌이</b></div></div>' +
-    '<div class="head"><div><h2>조직 · 기본 제공 스킬</h2><p>받아서 쓰는 공구. ★은 내 일에 쓸 만하다고 클로드가 고른 것</p></div><div class="f">' +
-    filters.map(function (x, i) { return '<button type="button" data-f="' + x[0] + '" aria-pressed="' + !i + '">' + esc(x[1]) + ' ' + count(x[0]) + '</button>'; }).join('') + '</div></div>' +
-    '<input class="q" type="search" placeholder="스킬 찾기 (예: 문서, 예약)" aria-label="스킬 찾기">' + org + '<div class="shelves">' + shelves + '</div>' +
+    }).join('') + '</div></section><div class="flow" aria-label="이어 쓰는 차례"><div><span>본뜨기</span><b>모사팀 · 카피팀</b></div><svg viewBox="0 0 40 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h32M27 4l8 7-8 7"/></svg><div><span>쓰기 전에 점검</span><b>시뮬팀</b></div><svg viewBox="0 0 40 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h32M27 4l8 7-8 7"/></svg><div><span>마치고 창 정리</span><b>짠돌이</b></div></div>' +
+    '<div class="head"><div><h2>조직 · 기본 제공 스킬</h2><p>받아서 쓰는 공구. ★은 내 일에 쓸 만하다고 클로드가 고른 것</p></div></div>' + org + '<div class="shelves">' + shelves + '</div></div>' +
     '<div class="tip"><b>' + esc(WB.스킬확인날) + '에 확인한 목록입니다.</b> 저절로 바뀌지 않으니, 스킬을 만들거나 고치면 클로드 코드에게 이렇게 말합니다.<br>「작업대 내 스킬 목록을 지금 스킬에 맞게 고쳐 줘」</div></div>';
 
   /* 스킬 쪽 — 클로드의 스킬 창처럼 「개요 · 파일」. 주소 skills.html#스킬/파일/글이름 */
   var list = app.firstElementChild, page = document.createElement('div'), ph = document.querySelector('.ph'), top0 = 0, raw = false, opened = '', filt = '', word = '';
   page.className = 'skp'; page.hidden = true; app.appendChild(page);
-  function link(a, p) { return '#' + encodeURIComponent(a.id) + (p == null ? '' : '/파일/' + encodeURIComponent(p)); }
+  function link(a, p) { return '#' + encodeURIComponent(a.u || a.id) + (p == null ? '' : '/파일/' + encodeURIComponent(p)); }
   function copy(b, s) {
     var old = b.textContent, done = function (m) { b.textContent = m; setTimeout(function () { b.textContent = old; }, 1600); };
     if (navigator.clipboard) navigator.clipboard.writeText(s).then(function () { done('복사했어요'); }, function () { done('복사를 못 했어요'); }); else done('복사를 못 했어요');
@@ -210,18 +230,18 @@ Shell.boot('내 스킬', '내가 만든 스킬과 받아서 쓰는 스킬. 카�
     var row = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + v + '</dd>' : ''; }, u = WB.스킬쓰임[a.id] || ['', [], ''], o = WB.스킬원문[a.id];
     var says = function (l) { return l.length ? '<div class="says">' + l.map(function (s) { return '<button type="button" data-say="' + esc(s) + '" title="누르면 복사">' + esc(s) + '</button>'; }).join('') + '</div>' : ''; };
     return '<p class="lead">' + esc(a.d) + '</p>' + (a.c ? '<ol class="steps">' + a.c.map(function (s, i) { return '<li><i>' + (i + 1) + '</i>' + esc(s) + '</li>'; }).join('') + '</ol>' : '') + '<dl>' +
-      (a.k ? row('부르는 말', says([a.s])) + row('쓰는 곳', esc(a.p)) + row('지금까지', esc(a.r)) :
+      (a.k ? row('지금 상태', a.x ? '<b>가려져 있어요.</b> ' + esc(a.x) : '') + row('부르는 말', says([a.s])) + row('쓰는 곳', esc(a.p)) + row('지금까지', esc(a.r)) :
         row('이럴 때', esc(u[0])) + row('이렇게 말하기', says(u[1])) + row('알아 둘 점', esc(u[2])) +
         row('원문 보기', o ? '<a href="https://claude.ai/plugins/id/' + o + '/contents" target="_blank" rel="noopener">클로드에서 파일 열기 ↗</a><br><small>클로드에 로그인해야 보입니다</small>' : '만든 곳의 글이라 여기에 옮겨 싣지 않았습니다. 궁금하면 클로드에게 「' + esc(a.id) + ' 스킬이 무슨 일을 하는지 쉽게 설명해 줘」라고 말합니다.')) + '</dl>';
   }
   function route() {
-    var h = location.hash.slice(1).split('/').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } }), a = all.filter(function (x) { return x.id === h[0]; })[0];
+    var h = location.hash.slice(1).split('/').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } }), a = all.filter(function (x) { return (x.u || x.id) === h[0]; })[0];
     if (!a) {
-      if (!page.hidden) { page.hidden = true; list.hidden = false; ph.hidden = false; scrollTo(0, top0); var b = list.querySelector('.tool[data-i="' + opened + '"],.t[data-i="' + opened + '"]'); if (b) b.focus({ preventScroll: true }); }
+      if (!page.hidden) { page.hidden = true; list.hidden = false; ph.hidden = false; scrollTo(0, top0); var b = [].filter.call(list.querySelectorAll('.wood [data-i="' + opened + '"],.vshelf [data-i="' + opened + '"]'), function (x) { return x.offsetParent; })[0]; if (b) b.focus({ preventScroll: true }); }
       return;
     }
     if (a.k && !WB.스킬파일) return load(route);
-    var S = a.k && WB.스킬파일[a.id], names = S ? S.파일.map(function (f) { return f[0]; }) : [], inF = !!S && h[1] === '파일', cur = names.indexOf(h[2]) >= 0 ? h[2] : names[0], fresh = page.hidden || opened !== all.indexOf(a);
+    var S = a.k && WB.스킬파일[a.u || a.id], names = S ? S.파일.map(function (f) { return f[0]; }) : [], inF = !!S && h[1] === '파일', cur = names.indexOf(h[2]) >= 0 ? h[2] : names[0], fresh = page.hidden || opened !== all.indexOf(a);
     if (page.hidden) top0 = scrollY;
     opened = all.indexOf(a); list.hidden = true; ph.hidden = true; page.hidden = false;
     var text = inF ? S.파일[names.indexOf(cur)][1] : '', isMd = /\.md$/.test(cur || ''), day = S ? S.날.split('-') : 0;
@@ -240,18 +260,96 @@ Shell.boot('내 스킬', '내가 만든 스킬과 받아서 쓰는 스킬. 카�
     else if (b.dataset.tab != null) location.hash = link(a, b.dataset.tab ? 'SKILL.md' : null);
     else if (b.dataset.raw != null) { raw = !!b.dataset.raw; route(); }
   });
+  /* 스킬나무 — 폭에 맞춰 자리를 셈한다. 넓으면 줄기가 가운데, 좁으면 왼쪽 */
+  var wood = list.querySelector('.wood'), drawn = 0;
+  function grow() {
+    var W = Math.round(wood.clientWidth); if (!W || W === drawn) return; drawn = W;
+    var wide = W >= 905, cx = wide ? W / 2 : 15, S = [], N = [], back = [], R = 216;
+    /* 끝으로 갈수록 가늘어지는 가지 */
+    function limb(pts, a, b, col) {
+      var L = [], Q = []; pts.forEach(function (p, i) {
+        var q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], n = Math.hypot(dx, dy) || 1, w = (a + (b - a) * i / (pts.length - 1)) / 2;
+        L.push([p[0] - dy / n * w, p[1] + dx / n * w]); Q.unshift([p[0] + dy / n * w, p[1] - dx / n * w]);
+      });
+      S.push('<path fill="' + (col || '#A97B4F') + '" d="M' + L.concat(Q).map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z"/>');
+    }
+    function curve(p, c, q) { var o = []; for (var i = 0; i <= 18; i++) { var t = i / 18, u = 1 - t; o.push([u * u * p[0] + 2 * u * t * c[0] + t * t * q[0], u * u * p[1] + 2 * u * t * c[1] + t * t * q[1]]); } return o; }
+    function fruit(i, x, bottom, w) {
+      w = w || 150;
+      var m = all[i], n = WB.스킬기록[m.u || m.id] || 0, d = (wide ? 92 : 78) + Math.min(n, 10) * 3;
+      N.push('<button type="button" class="fruit' + (m.x ? ' hid' : '') + '" data-i="' + i + '" style="width:' + w + 'px;left:' + (x - w / 2) + 'px;top:' + (bottom - d - 58) + 'px"><span class="ball" style="width:' + d + 'px;height:' + d + 'px"><svg viewBox="0 0 220 150" aria-hidden="true">' + (PICS[m.k] || PICS.기본) + '</svg></span><b>' + esc(m.n) + '</b><small>' + (m.x ? '가려짐 · ' : '') + (n ? '기록 ' + n : '아직 기록 없음') + '</small></button>');
+    }
+    function tag(s, x, y, side, own) { N.push('<span class="bn' + (own ? ' own' : '') + '" style="top:' + y + 'px;' + (side > 0 ? 'left:' + x : 'right:' + (W - x)) + 'px">' + esc(s) + '</span>'); }
+    var own = {}, names = []; WB.내스킬.forEach(function (m, i) { if (!own[m.b]) { own[m.b] = []; names.push(m.b); } own[m.b].push(i); });
+    var groups = WB.조직스킬.concat(WB.받은스킬), at = nm, G = groups.map(function (g) { var o = { t: g[0], from: at, n: g[1].length }; at += o.n; return o; });
+    G.sort(function (a, b) { return a.n - b.n; });
+    var y, top;
+    if (wide) {
+      /* 꼭대기: 첫 가지는 가운데, 나머지는 좌우로 번갈아 */
+      var base = 440; top = 188;
+      own[names[0]].forEach(function (i, k) { fruit(i, cx + k * 160, 186); }); tag(names[0], cx + 14, 214, 1, true);
+      names.slice(1).forEach(function (b, bi) {
+        var sd = bi % 2 ? 1 : -1, lv = Math.floor(bi / 2) * 200, step = Math.min(200, (W / 2 - 80 - 190) / Math.max(1, own[b].length - 1));
+        var end = [cx + sd * (190 + step * (own[b].length - 1)), 330 + lv], arm = curve([cx, base + lv], [cx + sd * 130, 350 + lv], end);
+        limb(arm, 24, 7); tag(b, cx + sd * 62, 398 + lv, sd, true);
+        own[b].forEach(function (i, k) {
+          var x = cx + sd * (190 + step * k), p = arm.reduce(function (a, q) { return Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a; }), b2 = k % 2 ? p[1] - 8 : p[1] - 40;
+          limb([[x, p[1]], [x, b2 - 8]], 7, 5); fruit(i, x, b2);
+        });
+        if (bi > 1) base += 200;
+      });
+      y = base + 30;
+    } else {
+      top = 60; y = 0;
+      names.forEach(function (b) {
+        var gap = Math.min(150, (W - cx - 160) / Math.max(1, own[b].length - 1)), yb = y + 186, n = own[b].length, x0 = 92;
+        limb(curve([cx, yb + 34], [cx + 40, yb], [x0 + gap * (n - 1) + 30, yb]), 13, 5); tag(b, cx + 24, yb + 22, 1, true);
+        own[b].forEach(function (i, k) { fruit(i, x0 + gap * k, yb - 2, n > 1 ? gap : 150); }); y = yb + 44;
+      });
+      R = 246;
+    }
+    /* 받은 스킬 가지 */
+    G.forEach(function (g, k) {
+      var sd = wide ? (k % 2 ? 1 : -1) : 1, row = wide ? Math.floor(k / 2) : k, y0 = y + row * R + (wide ? 104 + (k % 2 ? 58 : 0) : 142);
+      var room = (wide ? W / 2 : W - cx) - 44, st = wide ? 152 : 46, s = g.n > 1 ? Math.min(wide ? 52 : 47, (room - st) / (g.n - 1)) : 42, lw = Math.min(84, s * 2), len = st + s * (g.n - 1) + 22, rise = wide ? 26 : 12;
+      var arm = curve([cx, y0 + rise + 12], [cx + sd * len * .4, y0 + 2], [cx + sd * len, y0 - 4]);
+      back.push('<ellipse cx="' + (cx + sd * (len * .55 + 14)) + '" cy="' + y0 + '" rx="' + Math.min(len * .5 + 44, (wide ? W / 2 : W - cx) - len * .55 - 14) + '" ry="98" fill="#1C8465" opacity=".07"/>');
+      limb(arm, (wide ? 11 : 8) + g.n * 1.3, 4);
+      tag(g.t, wide ? cx + sd * 40 : cx + 14, wide ? y0 + rise - 8 : y0 - 116, sd);
+      for (var i = 0; i < g.n; i++) {
+        var a = all[g.from + i], x = cx + sd * (st + s * i), p = arm.reduce(function (m, q) { return Math.abs(q[0] - x) < Math.abs(m[0] - x) ? q : m; }), up = i % 2 === 0;
+        limb([[x, p[1]], [x, p[1] + (up ? -14 : 14)]], 4, 3);
+        N.push('<button type="button" class="leaf' + (up ? ' up' : '') + (sd < 0 ? ' l' : '') + (a.star ? ' star' : '') + '" data-i="' + (g.from + i) + '" style="width:' + lw.toFixed(1) + 'px;left:' + (x - lw / 2).toFixed(1) + 'px;' + (up ? 'bottom:calc(100% - ' + (p[1] - 10).toFixed(1) + 'px)' : 'top:' + (p[1] + 10).toFixed(1) + 'px') + '"><span aria-hidden="true">' + a.ic + (a.star ? '<em>★</em>' : '') + '</span>' + esc(a.n) + '</button>');
+      }
+    });
+    var H = Math.round(y + (wide ? Math.ceil(G.length / 2) * R + 58 : G.length * R) + (wide ? 96 : 46)), foot = H - 14, tw = wide ? 58 : 20;
+    /* 줄기 · 뿌리 · 나뭇결 · 땅 */
+    var tr = []; for (var i = 0; i <= 24; i++) tr.push([cx + (wide ? Math.sin(i / 24 * 5) * 5 : 0), top + (foot - top) * i / 24]);
+    limb(tr, wide ? 13 : 7, tw);
+    if (wide) { [-1, 1].forEach(function (d) { limb(curve([cx + d * 10, foot - 90], [cx + d * 22, foot - 6], [cx + d * 125, foot + 1]), 30, 5); });
+      [-9, 3, 13].forEach(function (o, k) { S.push('<path fill="none" stroke="#8A5F38" stroke-width="1.6" stroke-linecap="round" opacity=".55" d="M' + tr.slice(12 - k * 3, 23).map(function (p) { return (p[0] + o).toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + '"/>'); }); }
+    S.push('<path fill="none" stroke="#7E9A6B" stroke-width="5" stroke-linecap="round" d="M' + (wide ? cx - 300 : 3) + ' ' + (H - 8) + 'Q' + (wide ? cx : W / 2) + ' ' + (H - 16) + ' ' + (wide ? cx + 300 : W - 6) + ' ' + (H - 8) + '"/>');
+    wood.style.height = H + 'px';
+    wood.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + back.join('') + S.join('') + '</svg>' + N.join('');
+    sift();
+  }
   addEventListener('hashchange', route);
   function sift() {
-    app.querySelectorAll('.t').forEach(function (t) { var a = all[t.dataset.i]; t.classList.toggle('off', (!!filt && !(filt === '*' ? a.star : a.src === filt)) || (a.n + a.id + a.d + (WB.스킬쓰임[a.id] || [''])[0]).toLowerCase().indexOf(word) < 0); });
+    app.querySelectorAll('.t,.leaf,.fruit,.tool').forEach(function (t) { var a = all[t.dataset.i]; t.classList.toggle('off', (!!filt && !(filt === 'M' ? a.k : filt === '*' ? a.star : a.src === filt)) || (a.n + a.id + a.d + (WB.스킬쓰임[a.id] || [''])[0]).toLowerCase().indexOf(word) < 0); });
   }
   list.querySelector('.q').addEventListener('input', function () { word = this.value.trim().toLowerCase(); sift(); });
   list.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-i]'), f = e.target.closest('[data-f]');
+    var b = e.target.closest('[data-i]'), f = e.target.closest('[data-f]'), v = e.target.closest('[data-v]');
+    if (v) {
+      list.querySelectorAll('[data-v]').forEach(function (x) { x.setAttribute('aria-pressed', x === v); });
+      list.querySelector('.vtree').hidden = v.dataset.v !== 'tree'; list.querySelector('.vshelf').hidden = v.dataset.v === 'tree'; return grow();
+    }
     if (b) { location.hash = link(all[b.dataset.i]); return; }
     if (!f) return;
     list.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', x === f); });
     filt = f.dataset.f; sift();
   });
+  new ResizeObserver(grow).observe(wood); grow();
   route();
 });
 </script>
