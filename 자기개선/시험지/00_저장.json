@@ -1,0 +1,5 @@
+{"번호": 0, "제목": "저장 실패 알림과 백업", "항목": [
+ {"갈래": "그대로", "이름": "저장 공간이 가득 차면 크게 알린다", "화면": "quote.html", "코드": "const o=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException('f','QuotaExceededError')};HG.saveQuote({손님:'시험',항목:[],줄:HG.linesFromCheck(null)});Storage.prototype.setItem=o;return !!$('#safe-alarm')"},
+ {"갈래": "그대로", "이름": "깨진 견적 자료를 덮어쓰지 않는다", "화면": "quote.html", "준비": "localStorage['mabeop.quotes']='[{깨짐';localStorage['mabeop.demo']='old'", "코드": "HG.saveQuote({손님:'새',항목:[],줄:HG.linesFromCheck(null)});return localStorage['mabeop.quotes']==='[{깨짐'&&!!$('#safe-alarm')"},
+ {"갈래": "그대로", "이름": "백업 파일에 로그인 정보가 들어가지 않는다", "화면": "backup.html", "준비": "localStorage['kiwoong.cloud.login']='SECRETLOGIN';localStorage['mabeop.money.risk']='vat'", "코드": "let b;const o=URL.createObjectURL;URL.createObjectURL=x=>{b=x;return o.call(URL,x)};HTMLAnchorElement.prototype.click=()=>{};$('#make').click();await z(100);const t=await b.text();return !t.includes('SECRETLOGIN')&&t.includes('mabeop.money.risk')"}
+]}

@@ -1,0 +1,113 @@
+# 새벽 자기개선 — 매일 한국 시간 3시 7분에 시작해 4시에 멈춘다(정각은 붐벼서 늦어지기 쉽다)
+# 고친 것은 바로 올리지 않는다. 「합치기 요청」으로만 남고, 내가 합쳐야 작업대에 올라간다.
+name: self-improve
+on:
+  schedule:
+    - cron: "7 18 * * *" # 세계 표준시 18:07 = 한국 03:07
+  workflow_dispatch: # 깃허브 화면에서 손으로 한 번 돌려 볼 때
+permissions: {}
+concurrency:
+  group: self-improve
+env:
+  TZ: Asia/Seoul
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    outputs:
+      made: ${{ steps.pack.outputs.made }}
+    steps:
+      - name: 돌려도 되는지 보기
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_KEY: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          go=yes
+          if [ "$HAS_KEY" != true ]; then echo "::warning::CLAUDE_CODE_OAUTH_TOKEN 이 아직 없어 쉬었습니다."; go=no; fi
+          prs=$(gh pr list -R "$GITHUB_REPOSITORY" --state open --json headRefName,isCrossRepository --jq '[.[] | select(.isCrossRepository | not) | select(.headRefName | startswith("loop/"))] | length')
+          iss=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --json title,author --jq '[.[] | select(.author.is_bot and (.title | startswith("새벽 자기개선")))] | length')
+          if [ "$prs" != 0 ] || [ "$iss" != 0 ]; then echo "::notice::지난 결과를 아직 보지 않아 쉬었습니다."; go=no; fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.gate.outputs.go == 'yes'
+        with:
+          persist-credentials: false
+      - name: 도구 준비
+        if: steps.gate.outputs.go == 'yes'
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          mkdir -p ~/.claude/skills/mosa-team/scripts
+          cp 자기개선/도구/chrome.py ~/.claude/skills/mosa-team/scripts/
+          printf '#!/bin/sh\nexec /usr/bin/google-chrome --no-sandbox "$@"\n' > "$RUNNER_TEMP/chrome"
+          chmod +x "$RUNNER_TEMP/chrome"
+          git config user.name "worktable-loop"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: 바퀴 돌리기
+        if: steps.gate.outputs.go == 'yes'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          MOSA_CHROME: ${{ runner.temp }}/chrome
+          LOOP_REPORT: ${{ runner.temp }}/report.md
+          LOOP_MAX: "1" # 한 시간이라 하룻밤에 한 바퀴
+          LOOP_MODEL: sonnet
+          EVENT: ${{ github.event_name }}
+        run: |
+          # 손으로 돌릴 때는 지금부터 48분
+          if [ "$EVENT" = workflow_dispatch ]; then LOOP_END="$(date -d '+48 minutes' '+%FT%T')"; export LOOP_END; fi
+          python3 자기개선/밤바퀴.py
+          cat "$LOOP_REPORT" >> "$GITHUB_STEP_SUMMARY"
+      - name: 결과 묶기
+        id: pack
+        if: steps.gate.outputs.go == 'yes'
+        run: |
+          mkdir "$RUNNER_TEMP/out" && cp "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/out/"
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            git format-patch --binary --stdout "$GITHUB_SHA"..HEAD > "$RUNNER_TEMP/out/loop.patch"
+            echo "made=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: steps.pack.outputs.made == 'yes'
+        with:
+          name: loop
+          path: ${{ runner.temp }}/out
+          retention-days: 14
+
+  # 클로드가 일한 컴퓨터와 다른 새 컴퓨터에서, 정해진 파일만 바뀌었는지 보고 합치기 요청을 만든다
+  request:
+    needs: loop
+    if: needs.loop.outputs.made == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: loop
+          path: ${{ runner.temp }}/loop
+      - name: 합치기 요청 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "worktable-loop"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          day=$(date +%F); b="loop/$day-$GITHUB_RUN_ID"; title="새벽 자기개선 $day"; body="$RUNNER_TEMP/body.md"
+          git switch -c "$b"
+          git am --quiet "$RUNNER_TEMP/loop/loop.patch"
+          if git -c core.quotepath=off diff --name-only --no-renames "$GITHUB_SHA" HEAD | grep -vE '^([^/]+\.(html|js|css)|자기개선/(시험지|기록)/[^/]+)$'; then
+            echo "::error::정해진 파일이 아닌 것이 바뀌어 올리지 않았습니다."; exit 1
+          fi
+          git push -q origin "$b"
+          { cat "$RUNNER_TEMP/loop/report.md"; echo; echo "합치면 바로 인터넷 작업대에 올라갑니다. 마음에 안 들면 닫으면 됩니다. 합치거나 닫기 전에는 다음 바퀴가 돌지 않습니다."; echo; echo "🤖 Generated with [Claude Code](https://claude.com/claude-code)"; } > "$body"
+          gh pr create --base main --head "$b" --title "$title" --body-file "$body" || {
+            printf '\n합치기 요청을 저절로 만들지 못했습니다. 여기서 직접 만드세요: https://github.com/%s/compare/main...%s?expand=1\n' "$GITHUB_REPOSITORY" "$b" >> "$body"
+            gh issue create --title "$title" --body-file "$body"
+          }
