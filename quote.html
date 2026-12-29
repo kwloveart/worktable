@@ -200,6 +200,7 @@ Shell.boot('견적', '문의 한 건을 공종별 줄로 쌓으면 재료비 · 
       if (t.getAttribute('data-send')) { HG.send(cur.id).then(function () { setTimeout(draw, 100); }); }
       if (t.getAttribute('data-unsend')) { HG.unsend(cur.id); draw(); }
       if (t.getAttribute('data-del') && confirm('이 견적을 지울까요?')) { if (cur.문의) HG.setInquiry(cur.문의, { 상태: '방문·실측', 견적: '' }); HG.removeQuote(cur.id); location.hash = ''; draw(); }
+      if (t.getAttribute('data-paycancel') && confirm('이 입금을 취소할까요? 줄은 남고 셈에서만 빠집니다.')) { HG.cancelPay(cur.id, +t.getAttribute('data-paycancel')); cur = HG.quote(cur.id); paintCost(cur); }
       if (t.getAttribute('data-pay')) {
         var amt = HG.num(document.getElementById('payAmt').value); if (!amt) return;
         q = HG.quote(cur.id); q.입금 = (q.입금 || []).concat([{ 날짜: HG.today(0), 금액: amt, 메모: document.getElementById('payMemo').value || '' }]);
@@ -307,7 +308,7 @@ Shell.boot('견적', '문의 한 건을 공종별 줄로 쌓으면 재료비 · 
     }
     h += '</div>';
 
-    h += '<p style="margin:10px 0 4px"><b>받은 돈</b></p>' + ((cur.입금 || []).map(function (p) { return '<div style="font-size:13px">' + esc(p.날짜) + ' · ' + W(p.금액) + '원 · ' + esc(p.메모 || '') + '</div>'; }).join('') || '<div style="font-size:13px;color:#6b7280">아직 없음</div>') +
+    h += '<p style="margin:10px 0 4px"><b>받은 돈</b></p>' + ((cur.입금 || []).map(function (p, i) { var s = esc(p.날짜) + ' · ' + W(p.금액) + '원 · ' + esc(p.메모 || ''); return '<div style="font-size:13px;margin:3px 0">' + (p.취소 ? '<s style="color:#6b7280">' + s + '</s> 취소함' : s + ' <button class="b sm" data-paycancel="' + i + '">입금 취소</button>') + '</div>'; }).join('') || '<div style="font-size:13px;color:#6b7280">아직 없음</div>') +
       '<div class="row"><input id="payAmt" inputmode="numeric" placeholder="받은 금액(부가세 포함)" style="max-width:190px;padding:6px 8px;border:1px solid #d8d3ca;border-radius:7px;font:inherit"><input id="payMemo" placeholder="메모(착수금 · 잔금)" style="max-width:170px;padding:6px 8px;border:1px solid #d8d3ca;border-radius:7px;font:inherit"><button class="b sm" data-pay="1">+ 입금 기록</button></div>';
     o.innerHTML = h;
 

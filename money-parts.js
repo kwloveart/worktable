@@ -99,6 +99,24 @@
   function opMonth() { return depMonth() + MD.휴대폰월 + MD.보험월; }
   function opDay() { return opMonth() / MD.월일하는날; }
 
+  function shortWhen(s) { return s.replace(/\(.*\)/, '').replace('계약할 때', '계약금').replace('설치를 끝내고 함께 확인한 날', '잔금'); }
+  /* 내 계약 — 손님이 서명한 진짜 계약 전부. 견본 통장 · 재무상태에는 섞지 않고, 날짜는 오늘로 센다 */
+  function mine() {
+    if (!root.HG || !HG.payStages) return [];
+    var rows = [], now = HG.today(0);
+    HG.quotes().forEach(function (q) {
+      if (q.견본 || !HG.contractSigned(q)) return;
+      HG.payStages(q).forEach(function (p, i) {
+        var late = p.남음 > 0 && p.약속 ? days(p.약속, now) : 0;
+        rows.push({ key: 'Q:' + q.id + ':' + i, qid: q.id, 내것: true, 손님: q.손님, 공사: q.공사 || '', 때: shortWhen(p.때), 금액: p.금액, 남음: p.남음, 약속: p.약속, 받은날: p.받은날, 견적: true, 늦음: late, 상태: p.남음 <= 0 ? '받음' : late > 0 ? '늦음' : '기다림' });
+      });
+    });
+    return rows;
+  }
+  function mineLine() {
+    var a = mine().filter(function (r) { return r.남음 > 0; }); if (!a.length) return '';
+    return '<div class="tip">내 계약에서 받을 돈 <b>' + won(sum(a, function (r) { return r.남음; })) + '</b> · ' + a.length + '건. 위 견본 숫자와 섞지 않습니다. <a href="receive.html">받을 돈 ›</a></div>';
+  }
   /* 받을 돈 — 계약서 대금 단계(견본 현장 + 견적 칸의 가상고객 C) */
   function receivables() {
     var rows = [], paid = local('paid', {});
@@ -111,16 +129,13 @@
     });
     try {
       var q = root.HG && HG.quote ? HG.quote('demoSigned') : null;
-      if (q && q.계약 && q.계약.조건) {
-        var tt = HG.total(q).합계, cond = q.계약.조건, inp = q.입금 || [];
-        (cond.지급 || []).forEach(function (p, i) {
-          var key = 'C' + i, amt = Math.round(tt * p.비율 / 100), due = i === 0 ? (q.계약.서명 ? q.계약.서명.시각.slice(0, 10) : MD.기준일) : (cond.완공일 || '');
-          var got = (inp[i] && inp[i].날짜) || paid[key] || '';
-          rows.push({ key: key, 손님: q.손님, 공사: q.공사 || '가벽', 때: p.때.replace(/\(.*\)/, '').replace('계약할 때', '계약금').replace('설치를 끝내고 함께 확인한 날', '잔금'), 금액: amt, 약속: due, 받은날: got, 견적: true, 표시: !(inp[i] && inp[i].날짜) && !!paid[key] });
-        });
-      }
+      if (q && q.계약 && q.계약.조건) HG.payStages(q).forEach(function (p, i) {
+        var key = 'C' + i, due = i === 0 ? (q.계약.서명 ? q.계약.서명.시각.slice(0, 10) : MD.기준일) : (q.계약.조건.완공일 || '');
+        rows.push({ key: key, qid: q.id, 손님: q.손님, 공사: q.공사 || '가벽', 때: shortWhen(p.때), 금액: p.금액, 남음: p.남음, 약속: due, 받은날: p.받은날 || paid[key] || '', 견적: true, 표시: !p.받은날 && !!paid[key] });
+      });
     } catch (e) {}
     rows.forEach(function (r) {
+      r.남음 = r.받은날 ? 0 : r.남음 == null ? r.금액 : r.남음;
       r.늦음 = !r.받은날 && r.약속 ? days(r.약속, MD.기준일) : 0;
       r.상태 = r.받은날 ? '받음' : (r.늦음 > 0 ? '늦음' : '기다림');
     });
@@ -129,9 +144,11 @@
   /* 통장 — 화면에서 「받음 표시」한 돈은 사업 통장에 들어온 것으로 센다(받을 돈에서 빠진 만큼 늘어야 맞다) */
   function banks() {
     var got = sum(receivables().filter(function (r) { return r.표시; }), function (r) { return r.금액; });
+    var c = root.HG && HG.livePays ? HG.quote('demoSigned') : null; if (c) got += sum(HG.livePays(c).filter(function (p) { return p.표시; }), function (p) { return p.금액; });
     return MD.통장.map(function (b, i) { return i ? b : Object.assign({}, b, { 잔액: b.잔액 + got }); });
   }
-  function openRecv() { return receivables().filter(function (r) { return r.상태 !== '받음'; }); }
+  /* 아직 못 받은 줄 — 일부만 받았으면 남은 돈만 센다 */
+  function openRecv() { return receivables().filter(function (r) { return r.상태 !== '받음'; }).map(function (r) { return Object.assign({}, r, { 금액: r.남음 }); }); }
 
   /* 현장 손익 — 관리 손익(내 일당 = 직접노무비 · 제작원가) */
   function jobs() {
@@ -220,7 +237,7 @@
       stat('진짜 내 몫(자본)', man(bs.자본), '원', '재무상태 ›', bs.자본 < 0 ? 'warn' : '', 'bs.html') +
       '</div>' +
       (f.최저.잔액 < 0 ? '<div class="alert">⚠ 받을 돈이 안 들어오면 <b>' + md(f.최저.날) + '</b>에 사업 통장이 <b>' + won(f.최저.잔액) + '</b>까지 내려갑니다. <a href="cash.html#flow">돈 길 보기 ›</a></div>' : '') +
-      note() + '</section>';
+      mineLine() + note() + '</section>';
   };
 
   P.rule = function () {
@@ -238,7 +255,7 @@
       stat('오늘 사업 통장 잔액', W(banks()[0].잔액), '원', '통장 네 개 합 ' + man(sum(banks(), function (b) { return b.잔액; })) + '원') +
       stat('이번 주 나갈 돈', W(weekOut()), '원', md(MD.기준일) + '~7일 · 아래 돈 길', '', '#flow') +
       stat('받을 돈', W(sum(rc, function (r) { return r.금액; })), '원', rc.length + '건 · 받을 돈 칸 ›', rc.some(function (r) { return r.상태 === '늦음'; }) ? 'warn' : '', 'receive.html') +
-      '</div>' +
+      '</div>' + mineLine() +
       '<div id="clobe" class="clobebox"><b>사업자를 내면 — 바오밥 작업대처럼 자동으로</b>' +
       '<div class="clobe"><span>🏦 은행 · 카드 · 홈택스</span><i>→</i><span>클로브(사업자만 가입)</span><i>→</i><span>클로드 · 내 작업대</span><i>→</i><span>📱 아침 숫자 셋</span></div>' +
       '<p class="hint">바오밥 작업대는 클로브에서 입출금을 불러와 이 숫자를 매일 채웁니다. 이 견본은 손으로 넣은 가상 숫자입니다. 가입 · 연결은 사업자를 낸 뒤 본인이 약관 · 요금을 확인하고 합니다. 공동인증서 · 비밀번호는 채팅에 넣지 않습니다.</p></div>' +
@@ -273,19 +290,30 @@
       '<div class="tip">한 달 <b>' + won(all) + '</b> → 1년이면 <b>' + man(all * 12) + '원</b>. 줄일 것 하나를 골라 「돈 칸」의 습관으로 막습니다. 갈래를 눌러 어떤 줄인지 봅니다.</div></section>';
   };
 
+  function recvTable(r) {
+    var y = HG.today(0).slice(0, 4), d = function (x, s) { return (x.내것 && s.slice(0, 4) !== y ? s.slice(0, 4) + '. ' : '') + md(s); };
+    return '<table class="num"><tr><th>누구</th><th>무엇</th><th>금액(부가세 포함)</th><th>약속한 날</th><th>상태</th><th></th></tr>' +
+      r.map(function (x) {
+        var part = x.상태 !== '받음' && x.남음 < x.금액, st = x.상태 === '받음' ? '<span class="chip ok">받음' + (x.받은날 ? ' ' + esc(d(x, x.받은날)) : '') + '</span>' : x.상태 === '늦음' ? '<span class="chip bad">' + x.늦음 + '일 늦음</span>' : '<span class="chip">' + (!x.약속 ? '날짜 안 정함' : x.늦음 === 0 && x.내것 ? '오늘' : 'D-' + (-x.늦음)) + '</span>';
+        var btn = x.상태 === '받음' ? '' : '<button class="mini" data-sms="' + esc(x.key) + '">문자 초안</button> <button class="mini ghost" data-got="' + esc(x.key) + '">받음 표시</button>';
+        return '<tr' + (x.상태 === '늦음' ? ' class="neg"' : '') + '><td>' + esc(x.손님) + ' ' + (x.내것 ? '' : S.tag('ex', '가상')) + (x.견적 ? ' <a class="more" href="quote.html#' + esc(x.qid) + '/cost">견적 ›</a>' : '') + '</td><td>' + esc(x.공사 + ' ' + x.때) + '</td><td>' + W(x.금액) + (part ? '<br><small>일부 받음 · 남은 돈 ' + W(x.남음) + '</small>' : '') + '</td><td>' + (x.약속 ? d(x, x.약속) : '-') + '</td><td>' + st + '</td><td>' + btn + '</td></tr>';
+      }).join('') + '</table>';
+  }
   P.receive = function () {
-    var r = receivables(), open = r.filter(function (x) { return x.상태 !== '받음'; }), late = r.filter(function (x) { return x.상태 === '늦음'; });
-    return '<section class="card" id="receive"><div class="ch"><h2>받을 돈 <small>계약서의 대금 단계에서 온다</small></h2><a class="more" href="contract.html#demoSigned">계약서 칸 ›</a></div>' +
+    var r = receivables(), open = openRecv(), late = open.filter(function (x) { return x.상태 === '늦음'; });
+    var my = mine(), mo = my.filter(function (x) { return x.남음 > 0; }), ml = mo.filter(function (x) { return x.상태 === '늦음'; }), left = function (x) { return x.남음; }, month = HG.today(0).slice(0, 7);
+    var gotNow = sum(HG.quotes().filter(function (q) { return !q.견본 && HG.contractSigned(q); }), function (q) { return sum(HG.livePays(q).filter(function (p) { return String(p.날짜).slice(0, 7) === month; }), function (p) { return p.금액; }); });
+    return '<section class="card" id="mine"><div class="ch"><h2>내 계약 — 받을 돈 <small>손님이 서명한 계약에서 저절로 · 오늘 기준</small></h2><a class="more" href="contract.html">계약서 칸 ›</a></div>' +
+      (my.length ? '<div class="grid stats">' + stat('받을 돈', W(sum(mo, left)), '원', mo.length + '건') + stat('늦은 돈', W(sum(ml, left)), '원', ml.length + '건', ml.length ? 'warn' : '') + stat('이번 달 받은 돈', W(gotNow), '원', '입금으로 적은 것만') + '</div>' + recvTable(my) +
+        '<div class="tip"><b>통장에 찍힌 것을 보고</b> 「받음 표시」를 누릅니다. 일부만 받았으면 「견적 ›」에서 받은 만큼만 적습니다. 잘못 적은 것도 거기서 「입금 취소」로 되돌립니다. 잔금 날짜는 계약서대로 완공 7일 뒤입니다.</div>'
+        : '<p class="hint">아직 서명된 계약이 없습니다. 손님이 계약서에 서명하면 계약금과 잔금이 여기에 저절로 나옵니다.</p>') + '</section>' +
+      '<section class="card" id="receive"><div class="ch"><h2>견본 — 받을 돈 <small>연습용 · ' + md(MD.기준일) + ' 기준</small></h2><a class="more" href="contract.html#demoSigned">계약서 칸 ›</a></div>' +
       '<div class="grid stats">' + stat('받을 돈', W(sum(open, function (x) { return x.금액; })), '원', open.length + '건') +
       stat('늦은 돈', W(sum(late, function (x) { return x.금액; })), '원', late.length + '건', late.length ? 'warn' : '') +
       stat('이번 달 받은 돈', W(sum(r.filter(function (x) { return x.받은날 && x.받은날.slice(0, 7) === MD.기준일.slice(0, 7); }), function (x) { return x.금액; })), '원', '통장에 찍힌 것만') + '</div>' +
-      '<table class="num"><tr><th>누구</th><th>무엇</th><th>금액(부가세 포함)</th><th>약속한 날</th><th>상태</th><th></th></tr>' +
-      r.map(function (x) {
-        var st = x.상태 === '받음' ? '<span class="chip ok">받음 ' + esc(md(x.받은날)) + '</span>' : x.상태 === '늦음' ? '<span class="chip bad">' + x.늦음 + '일 늦음</span>' : '<span class="chip">D-' + (-x.늦음) + '</span>';
-        var btn = x.상태 === '받음' ? '' : '<button class="mini" data-sms="' + x.key + '">문자 초안</button> <button class="mini ghost" data-got="' + x.key + '">받음 표시</button>';
-        return '<tr' + (x.상태 === '늦음' ? ' class="neg"' : '') + '><td>' + esc(x.손님) + ' ' + S.tag('ex', '가상') + (x.견적 ? ' <a class="more" href="quote.html#demoSigned">견적 ›</a>' : '') + '</td><td>' + esc(x.공사 + ' ' + x.때) + '</td><td>' + W(x.금액) + '</td><td>' + (x.약속 ? md(x.약속) : '-') + '</td><td>' + st + '</td><td>' + btn + '</td></tr>';
-      }).join('') + '</table>' +
-      '<div class="tip">세금계산서를 보냈다고 받은 돈이 아닙니다. <b>통장에 찍혀야 「받음」</b>입니다. 「받음 표시」는 이 브라우저에만 남는 연습입니다. 설치가 끝나면 <a href="quote.html#demoSigned/cost">견적 칸 「수주 뒤 원가」</a>와 통장을 한 번 맞춰 봅니다.</div>' +
+      recvTable(r) +
+      '<div class="tip">세금계산서를 보냈다고 받은 돈이 아닙니다. <b>통장에 찍혀야 「받음」</b>입니다. 설치가 끝나면 <a href="quote.html#demoSigned/cost">견적 칸 「수주 뒤 원가」</a>와 통장을 한 번 맞춰 봅니다.</div></section>' +
+      '<section class="card">' +
       '<div class="sms" id="remind"><b>📱 늦은 돈 — 독촉 문자 (견본 · 실제로 보내지 않음)</b>' +
       '<p class="hint" style="margin:4px 0 6px">바오밥 작업대는 문자 업체(솔라피) API로 보냅니다. 순서는 늘 같습니다: <b>클로드 초안 → 내가 읽고 고침 → 내가 「보내기」</b>. 자동으로는 보내지 않습니다. 위 표에서 「문자 초안」을 누르면 여기에 채워집니다.</p>' +
       '<div class="smsto" id="smsTo">받는 사람: —</div><textarea id="smsText"></textarea>' +
@@ -295,8 +323,8 @@
   };
   function smsDraft(x) {
     var late = x.늦음 > 0;
-    return '안녕하세요, ' + x.손님.replace('가상고객 ', '') + ' 고객님. 가구 작업실 마법입니다.\n' + x.공사 + ' ' + x.때 + ' ' + W(x.금액) + '원 건으로 연락드립니다.' +
-      (late ? '\n약속하신 ' + md(x.약속) + '이 지나 확인차 문자 드립니다. 혹시 일정이 바뀌셨으면 편하게 말씀 주세요.' : '\n' + md(x.약속) + '에 받기로 한 금액이라 미리 안내드립니다.') +
+    return '안녕하세요, ' + x.손님.replace('가상고객 ', '') + ' 고객님. 가구 작업실 마법입니다.\n' + x.공사 + ' ' + x.때 + ' ' + W(x.남음) + '원 건으로 연락드립니다.' +
+      (!x.약속 ? '' : late ? '\n약속하신 ' + md(x.약속) + '이 지나 확인차 문자 드립니다. 혹시 일정이 바뀌셨으면 편하게 말씀 주세요.' : '\n' + md(x.약속) + '에 받기로 한 금액이라 미리 안내드립니다.') +
       '\n설치 뒤 불편한 곳이 있으시면 그것도 함께 알려 주세요. 늘 감사합니다.';
   }
   function paintLog(app) {
@@ -414,12 +442,18 @@
       var t = e.target; if (!t) return;
       var key = t.getAttribute('data-sms');
       if (key) {
-        var x = receivables().filter(function (r) { return r.key === key; })[0];
+        var x = receivables().concat(mine()).filter(function (r) { return r.key === key; })[0];
         if (x) { app.querySelector('#smsText').value = smsDraft(x); app.querySelector('#smsTo').textContent = '받는 사람: ' + x.손님 + ' (번호는 작업대에만)'; app.querySelector('#smsText').setAttribute('data-who', x.손님); app.querySelector('#smsOk').textContent = '초안입니다 — 읽고 고친 뒤 보내기'; document.getElementById('remind').scrollIntoView({ block: 'center' }); }
         return;
       }
       key = t.getAttribute('data-got');
-      if (key) { var p = local('paid', {}); p[key] = MD.기준일; save('paid', p); location.reload(); return; }
+      if (key) {
+        var g = receivables().concat(mine()).filter(function (r) { return r.key === key; })[0];
+        if (g && g.qid) { /* 계약에서 온 돈은 주문의 「입금」에 적는다 — 견적 칸 잔액과 늘 같다 */
+          if (g.내것 && !confirm(g.손님 + ' ' + g.때 + ' ' + won(g.남음) + '을 오늘 받은 것으로 적을까요?')) return;
+          HG.addPay(g.qid, g.남음, g.때 + ' · 받음 표시', g.내것 ? '' : MD.기준일, !g.내것); location.reload(); return;
+        }
+        var p = local('paid', {}); p[key] = MD.기준일; save('paid', p); location.reload(); return; }
       if (t.id === 'smsSend') {
         var tx = app.querySelector('#smsText').value.trim(), who = app.querySelector('#smsText').getAttribute('data-who') || '';
         if (!tx || !who) { app.querySelector('#smsOk').textContent = '위 표에서 「문자 초안」을 먼저 누르세요.'; return; }
@@ -461,5 +495,5 @@
     if (el) { el.classList.add('hl'); el.scrollIntoView({ block: 'start' }); setTimeout(function () { el.classList.remove('hl'); }, 2600); }
   }
   /* 다른 칸(홈 등)에서 쓸 수 있게 */
-  root.MP = { render: render, wire: wire, data: MD, jobs: jobs, vat: vat, flow: flow, receivables: receivables, balanceSheet: balanceSheet };
+  root.MP = { mine: mine, render: render, wire: wire, data: MD, jobs: jobs, vat: vat, flow: flow, receivables: receivables, balanceSheet: balanceSheet };
 })(window);

@@ -12,6 +12,9 @@
 .pages{margin:24px 0 14px}.pages li+li{margin-top:20px}.pages div{display:flex;justify-content:space-between;font:400 16px/1.6 var(--sa);letter-spacing:.01em}.pages b{font-weight:700}.pages u{display:block;height:12px;margin-top:6px;border-radius:6px;background:var(--soft);overflow:hidden}.pages i{display:block;height:100%;border-radius:0 6px 6px 0;background:var(--ol)}
 .recent{margin-top:20px}.rows{margin-top:22px}.rows li{position:relative;display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:0 34px;padding-bottom:28px}.rows li:last-child{padding-bottom:0}.rows time{font:700 14px/27px var(--sa);letter-spacing:.02em;color:var(--dk)}.rows li::before{content:"";position:absolute;left:calc(5.78em - 5px);top:8px;width:11px;height:11px;border-radius:50%;background:var(--ol);box-shadow:0 0 0 4px #fff;z-index:1}.rows li::after{content:"";position:absolute;left:5.78em;top:14px;bottom:-14px;width:1px;background:#d6cfc6}.rows li:last-child::after{display:none}
 .rows p{font:400 17px/27px var(--sa);letter-spacing:.01em}.rows small{display:block;margin-top:4px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.chips span{padding:3px 11px;border-radius:99px;background:var(--soft);color:var(--dk);font:400 13px/1.6 var(--sa);letter-spacing:.01em}
+.gw{margin-top:20px}.gw .st{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:20px 0 8px}.gw .st li{padding:10px 12px;border-radius:10px;background:var(--soft);color:var(--mut);font:400 15px/1.5 var(--sa);letter-spacing:.01em}.gw .st .ok{background:var(--mid);color:#1f2116}.gw .st .on{background:var(--ol);color:#fff;font-weight:700}
+.gw .wl{margin-top:22px}.gw .wl li{padding:16px 0;border-top:1px solid var(--ln)}.gw .wl p{font:400 17px/27px var(--sa);letter-spacing:.01em}.gw .sc{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4em;gap:4px 10px;align-items:center;margin-top:8px;max-width:560px;font:400 14px/1.6 var(--sa);letter-spacing:0}.gw .sc u{display:block;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.gw .sc i{display:block;height:100%;background:var(--mid)}.gw .sc .af i{background:var(--ol)}.gw .sc b{text-align:right;font-weight:700}
+@media(max-width:600px){.gw .st{grid-template-columns:1fr;gap:6px}.gw .st li{padding:7px 12px}}
 @media(max-width:991px){.log{padding:40px 30px 80px}.pair{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.log{padding:32px 20px 70px}.three{grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}.three .hero{grid-column:1/-1}.three>div{padding:18px 20px}.pair{gap:12px;margin-top:12px}.recent{margin-top:12px}.card{padding:22px 20px}.weeks .wk{font-size:12px}.rows li{display:block;padding-left:26px}.rows li::before{left:0}.rows li::after{left:5px}}
 </style></head><body>
@@ -21,6 +24,7 @@
 <div class="three"><div class="hero"><span>처음 만든 날</span><b id="first"></b><small>깃에 처음 남은 날</small></div><div><span>지금까지 고친 횟수</span><b id="all"></b><small>처음 넣은 것도 셉니다</small></div><div><span>이번 주 고친 횟수</span><b id="now"></b><small id="nowday"></small></div></div>
 <div class="pair"><section class="card"><h2>주마다 고친 횟수</h2><div class="plot"><div class="grid" id="grid" aria-hidden="true"></div><ul class="weeks" id="weeks"></ul></div><small id="weeknote"></small></section>
 <section class="card"><h2>많이 고친 화면</h2><ul class="pages" id="pages"></ul><small>한 번에 두 화면을 고치면 양쪽에 한 번씩 셉니다.</small></section></div>
+<section class="card gw" aria-live="polite"><h2>작업대 자기개선</h2><small id="gwNow">기록을 읽는 중입니다.</small><ul class="st" id="gwStep"></ul><ul class="wl" id="gwList"></ul><small>한 번에 하나만 고치고, 같은 시험으로 앞뒤를 잽니다. 열어 두면 10초마다 새로 읽습니다.</small></section>
 <section class="card recent"><h2>최근 고친 기록</h2><ul class="rows" id="rows"></ul></section></main>
 <footer><ul><li><a href="#">환경과 건강</a></li><li><a href="#">환경 인증</a></li><li><a href="#">고쳐 쓰기와 되가져가기</a></li><li><a href="#">함께한 손님</a></li><li><a href="#">사람 구함</a></li><li><a href="#">알림 자료</a></li><li><a href="#">개인정보</a></li><li><a href="#">쿠키 안내</a></li><li><a href="#">이용 약속</a></li></ul><div class="soc"><a href="#" aria-label="누리 소통망 1"><img src="s1.svg" alt=""></a><a href="#" aria-label="누리 소통망 2"><img src="s2.svg" alt=""></a><a href="#" aria-label="누리 소통망 3"><img src="s3.svg" alt=""></a><a href="#" aria-label="누리 소통망 4"><img src="s4.svg" alt=""></a></div><div class="cp"><p>연습용 견본</p><p>이 화면은 짜임을 배우려고 혼자 만들어 본 것입니다</p></div></footer>
 <script src="site.js"></script>
@@ -28,6 +32,7 @@
 /* 병합 현황(고친 기록) — 홈페이지를 고칠 때마다 저장(커밋)하기 전에 맨 위에 한 줄 더한다. 숫자와 그래프는 아래 줄에서 저절로 센다.
    이유를 모르면 왜: '' 로 둔다(「이유 기록 없음」으로 보인다). 손님 이름 · 전화번호 · 주소 · 비밀번호 · 키는 적지 않는다. */
 const 기록 = [
+  { 날짜: '2026-12-29', 무엇: '작업대 자기개선이 어디까지 왔는지 「병합 현황」에 저절로 나오게 함', 왜: '바퀴가 도는 것을 바로 보려고', 화면: ['병합 현황'] },
   { 날짜: '2026-12-16', 무엇: '「병합 현황」의 숫자 · 막대그래프 · 기록 모양을 새로 꾸밈', 왜: '그래프를 더 예쁘게 보려고', 화면: ['병합 현황'] },
   { 날짜: '2026-12-16', 무엇: '「병합 현황」 화면을 만듦', 왜: '홈페이지를 언제, 무엇을, 왜 고쳤는지 한눈에 보려고', 화면: ['병합 현황'] },
   { 날짜: '2026-12-16', 무엇: '휴대폰 홈 화면과 인터넷 창에 뜨는 아이콘을 고양이로 바꿈', 왜: '', 화면: ['첫 화면', '인터뷰'] },
@@ -66,5 +71,29 @@ const 기록 = [
     const li = el('li'), box = el('div'), chips = el('div'); chips.className = 'chips'; r.화면.forEach(s => chips.append(el('span', s)));
     box.append(el('p', r.무엇), el('small', '왜: ' + (r.왜 || '이유 기록 없음')), chips); li.append(el('time', r.날짜.replace(/-/g, '.')), box); id('rows').append(li);
   });
+})();
+</script>
+<script>
+/* 작업대 자기개선 — 작업대의 growth-data.js 를 10초마다 다시 읽는다(내 컴퓨터에서 열면 옆 폴더의 것). 여기에는 아무것도 손으로 적지 않는다 */
+(() => {
+  const SRC = location.protocol === 'file:' ? '../growth-data.js' : 'https://kwloveart-worktable.vercel.app/growth-data.js';
+  const id = x => document.getElementById(x), el = (t, s, c) => { const e = document.createElement(t); if (s != null) e.textContent = s; if (c) e.className = c; return e; };
+  const STEP = ['고르기', '예상 적기', '고치기', '다시 재기', '남기기']; let last = '';
+  function draw() {
+    const D = window.GROWTH; if (!D || !D.바퀴) return;
+    const N = D.지금, old = N && N.단계 < 6 && Date.now() - new Date(N.때) > 3 * 3600e3, key = JSON.stringify([D.바퀴, N, old]); if (key === last) return; last = key;
+    const run = N && N.단계 < 6, when = N ? N.때.slice(0, 16).replace('T', ' ').replace(/-/g, '.') : '';
+    id('gwNow').textContent = !N ? '아직 도는 바퀴가 없습니다.' : run ? (old ? '멈춰 있음 · ' : '지금 도는 중 · ') + N.번호 + '번째 바퀴 · ' + N.제목 + ' · 마지막 기록 ' + when : N.번호 + '번째 바퀴까지 마쳤습니다 · ' + when;
+    id('gwStep').replaceChildren(...STEP.map((s, i) => { const li = el('li', (i + 1) + '. ' + s, run ? (i + 1 === N.단계 ? 'on' : i + 1 < N.단계 ? 'ok' : '') : N ? 'ok' : ''); if (run && i + 1 === N.단계) li.setAttribute('aria-current', 'step'); return li; }));
+    const sum = (w, k) => w.시험.reduce((a, t) => a + t[k], 0), rows = D.바퀴.map(w => ({ 번호: w.번호, 제목: w.제목, 날짜: w.날짜, 전: [sum(w, '전'), sum(w, '모두')], 후: [sum(w, '후'), sum(w, '모두')], 말: w.판정 + (w.확인 ? ' · 내가 확인함' : ' · 내 확인을 기다림') }));
+    if (run && !D.바퀴.some(w => w.번호 === N.번호) && (N.전 || N.후)) rows.push({ 번호: N.번호, 제목: N.제목, 날짜: N.때.slice(0, 10), 전: N.전, 후: N.후, 말: '도는 중' });
+    id('gwList').replaceChildren(...rows.reverse().map(r => {
+      const li = el('li'), sc = el('div', null, 'sc');
+      [['고치기 전', r.전, ''], ['고친 뒤', r.후, 'af']].forEach(([n, v, c]) => { if (!v) return; const u = el('u', null, c), b = el('i'); b.style.width = v[0] / v[1] * 100 + '%'; u.append(b); sc.append(el('span', n), u, el('b', v[0] + '/' + v[1])); });
+      li.append(el('p', r.번호 + '번째 바퀴 · ' + r.제목), el('small', r.날짜.replace(/-/g, '.') + ' · ' + r.말), sc); return li;
+    }));
+  }
+  function read() { if (document.hidden && last) return; const s = el('script'); s.src = SRC + '?' + Date.now(); s.onload = () => { s.remove(); draw(); }; s.onerror = () => { s.remove(); if (!last) id('gwNow').textContent = '기록을 읽지 못했습니다. 잠시 뒤 다시 읽습니다.'; }; document.head.append(s); }
+  read(); setInterval(read, 10000); document.addEventListener('visibilitychange', read);
 })();
 </script></body></html>

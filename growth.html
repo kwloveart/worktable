@@ -21,6 +21,7 @@
 .pb small{color:var(--muted2)}.pb .k{display:inline-block;font-size:12px;border:1px solid var(--edge);border-radius:999px;padding:0 8px;margin-right:6px}
 .pb .k.big{border-color:var(--copper);color:var(--copper);font-weight:700}
 pre.ask{white-space:pre-wrap;background:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0 0}
+.loop li.on{background:var(--navy);color:#fff}.loop li.on b{color:#fff}.loop li.ok b::after{content:' ✓'}
 @media(max-width:760px){.loop{grid-template-columns:1fr}.mt{grid-template-columns:84px 1fr 52px}}
 </style>
 </head>
@@ -31,14 +32,17 @@ pre.ask{white-space:pre-wrap;background:var(--paper);border:1px solid var(--edge
 <script src="shell.js"></script>
 <script>
 Shell.boot('자기개선', '한 번에 하나만 고치고, 같은 시험으로 앞뒤를 재서, 나아진 것만 남깁니다.', function (app) {
-  var E = Shell.esc, D = window.GROWTH, W = D.바퀴.slice().reverse(), P = D.문제;
+  var last = '';
+  function draw() {
+  var E = Shell.esc, D = window.GROWTH, W = D.바퀴.slice().reverse(), P = D.문제, N = D.지금;
+  var key = JSON.stringify(D); if (key === last) return; last = key;
   function of(s) { return P.filter(function (p) { return p.상태 === s; }); }
   function stat(l, v, u, s) { return '<div class="stat"><span class="l">' + l + '</span><span class="v">' + v + '<small>' + u + '</small></span><span class="s">' + s + '</span></div>'; }
   function row(n, x, all, c) { return '<span>' + n + '</span><div class="bar"><i class="' + c + '" style="width:' + (all ? x / all * 100 : 0) + '%"></i></div><span class="v">' + x + ' / ' + all + '</span>'; }
   function list(t, s, sub) { var a = of(s); return '<div class="card"><h2>' + t + ' <small>' + a.length + '가지 · ' + sub + '</small></h2><ul class="pb">' + a.map(function (p) { return '<li><span class="k' + (p.크기 === '막힘' ? ' big' : '') + '">' + E(p.크기) + '</span>' + E(p.이름) + (p.메모 ? ' <small>— ' + E(p.메모) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>'; }
   var h = '<div class="grid stats">' + stat('돌린 바퀴', D.바퀴.length, '바퀴', '한 바퀴에 하나만 고침') + stat('고친 문제', of('고침').length, '가지', '찾은 문제 ' + P.length + '가지 가운데') +
     stat('바로 고칠 수 있는 것', of('다음').length, '가지', '다음 바퀴 후보') + stat('내가 정할 것', of('정하기').length, '가지', '정해야 고칠 수 있음') + '</div>';
-  h += '<div class="card"><h2>한 바퀴 도는 차례</h2><ol class="loop">' + [['1. 고르기', '문제 하나를 고른다'], ['2. 예상 적기', '시험지와 예상을 먼저 적고 봉인한다'], ['3. 고치기', '그 하나만 고친다'], ['4. 다시 재기', '같은 시험지로 앞뒤를 견준다'], ['5. 남기기', '나아졌으면 남기고, 아니면 되돌린다']].map(function (x) { return '<li><b>' + x[0] + '</b>' + x[1] + '</li>'; }).join('') + '</ol></div>';
+  h += '<div class="card"><h2>한 바퀴 도는 차례 ' + (N ? '<small>' + (N.단계 < 6 ? '지금 ' + N.번호 + '번째 바퀴 · ' + E(N.제목) : N.번호 + '번째 바퀴까지 마침') + ' · ' + E(N.때.replace('T', ' ').slice(0, 16)) + '</small>' : '') + '</h2><ol class="loop">' + [['1. 고르기', '문제 하나를 고른다'], ['2. 예상 적기', '시험지와 예상을 먼저 적고 봉인한다'], ['3. 고치기', '그 하나만 고친다'], ['4. 다시 재기', '같은 시험지로 앞뒤를 견준다'], ['5. 남기기', '나아졌으면 남기고, 아니면 되돌린다']].map(function (x, i) { return '<li class="' + (N && N.단계 < 6 ? (i + 1 === N.단계 ? 'on' : i + 1 < N.단계 ? 'ok' : '') : '') + '"><b>' + x[0] + '</b>' + x[1] + '</li>'; }).join('') + '</ol></div>';
   W.forEach(function (w) {
     h += '<div class="card"><h2>' + w.번호 + '번째 바퀴 · ' + E(w.제목) + ' <small>' + E(w.날짜) + '</small></h2>' +
       '<p class="kv"><b>문제</b> ' + E(w.문제) + '</p><p class="kv"><b>고른 까닭</b> ' + E(w.고른까닭) + '</p><p class="kv"><b>고친 것</b> ' + E(w.고친것) + '</p>' +
@@ -46,8 +50,12 @@ Shell.boot('자기개선', '한 번에 하나만 고치고, 같은 시험으로 
       '<p class="kv"><b>판정</b> ' + E(w.판정) + ' · ' + (w.확인 ? '내가 확인함 ' + E(w.확인) : '내 확인을 기다림') + '</p><p class="kv"><b>배운 것</b> ' + E(w.배운것) + '</p></div>';
   });
   h += list('다음 바퀴 후보', '다음', '클로드가 바로 고칠 수 있음') + list('내가 먼저 정할 것', '정하기', '정하면 고칠 수 있음') + list('고친 것', '고침', '시험까지 마침');
-  h += '<div class="tip"><b>다음 바퀴 돌리기</b> — 클로드에게 이렇게 말합니다.<pre class="ask">lovecat/자기개선/차례.md 를 보고 다음 바퀴를 돌려 줘.</pre><p style="margin:8px 0 0">저절로 돌지는 않습니다. 인터넷에 올리기 · 결제 · 삭제 · 메일 보내기는 늘 내가 정합니다.</p></div>';
+  h += '<div class="tip"><b>다음 바퀴 돌리기</b> — 클로드에게 이렇게 말합니다.<pre class="ask">김기웅_작업대/자기개선/차례.md 를 보고 다음 바퀴를 돌려 줘.</pre><p style="margin:8px 0 0">저절로 돌지는 않습니다. 인터넷에 올리기 · 결제 · 삭제 · 메일 보내기는 늘 내가 정합니다.</p></div>';
   app.innerHTML = h;
+  }
+  draw();
+  /* 바퀴가 도는 동안 저절로 바뀌게 — 자료 파일만 10초마다 다시 읽는다 */
+  setInterval(function () { if (document.hidden) return; var s = document.createElement('script'); s.src = 'growth-data.js?' + Date.now(); s.onload = function () { s.remove(); draw(); }; s.onerror = function () { s.remove(); }; document.head.appendChild(s); }, 10000);
 });
 </script>
 </body>

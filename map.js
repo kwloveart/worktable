@@ -88,7 +88,7 @@ window.MAP = {
     ] },
     { key: 'record', title: '병합 현황', short: '병합 현황', icon: 'M4 20h16M7 20v-6M12 20V5M17 20v-9', cells: [
       { slug: 'merge', label: '병합 현황', icon: '🔀', href: 'https://kwloveart-home.vercel.app/log.html', status: 'done', usage: 'live', fill: 'auto', session: 3,
-        what: '내 홈페이지를 언제 · 무엇을 · 왜 고쳤나 — 주마다 고친 횟수 · 많이 고친 화면 · 최근 기록' }
+        what: '내 홈페이지를 언제 · 무엇을 · 왜 고쳤나, 그리고 작업대 자기개선 바퀴가 지금 어디까지 왔나' }
     ] }
   ]
 };

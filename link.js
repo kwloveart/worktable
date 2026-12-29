@@ -312,7 +312,7 @@
     var site = { 실제: sum(SITE, '실제'), 발주: sum(SITE, '발주') };
     function tot(k) { return lines.reduce(function (s, l) { return s + l[k]; }, 0); }
     var projected = tot('예상') + Math.max(site.발주, site.실제), actual = tot('실제') + site.실제, vat = Math.round(c.공급가 * 0.1);
-    var paid = (q.입금 || []).reduce(function (s, p) { return s + num(p.금액); }, 0);
+    var paid = livePays(q).reduce(function (s, p) { return s + num(p.금액); }, 0);
     /* 견적이 맞았나 — 확정한 줄만: 예산 대비 실제 오차. 다음 견적의 매입가 · 일수를 고치는 근거 */
     var acc = lines.filter(function (l) { return l.확정 && l.예산; }).map(function (l) { return { 키: l.키, 이름: l.이름, 구분: l.구분, 예산: l.예산, 실제: l.실제, 오차: (l.실제 - l.예산) / l.예산 * 100 }; });
     return { 줄: lines, 현장경비: site, 기록: q.원가기록 || [],
@@ -349,6 +349,7 @@
     return { 재료비: mat, 노무비: labor, 운영비: oper, 사업이윤: profit, 줄: rows, 이윤율: num(c.이윤율), 공사비: base, 이윤경고: num(c.이윤율) < MIN_PROFIT };
   }
 
+  function livePays(q) { return (q.입금 || []).filter(function (p) { return !p.취소; }); } /* 취소한 입금은 줄만 남고 셈에서 빠진다 */
   /* 지문 — 견적 사본을 SHA-256 으로. 안 되는 브라우저(보안 연결이 아닐 때)는 간이 지문 */
   function snapshotOf(q) {
     return JSON.stringify({
@@ -497,6 +498,21 @@
     if ((c.지급 || []).some(function (x) { return !String(x.때 || '').trim(); })) return '대금마다 「언제」를 적어 주십시오';
     if ((c.지급 || []).some(function (x) { var v = Number(x.비율); return !(v >= 1 && Math.floor(v) === v); })) return '대금 비율은 1 이상의 정수로 적어 주십시오(0% 줄은 빼기)';
     return '';
+  }
+  /* 대금 단계 — 입금은 주문의 「입금」 한 곳에만 적고, 적힌 돈을 단계 차례대로 채운다. 약속한 날은 계약서에서 온다 */
+  function payStages(q) {
+    var c = q && q.계약 && q.계약.조건; if (!c) return [];
+    var t = totalOf(q).합계, list = c.지급 || [], pays = livePays(q), pot = pays.reduce(function (s, p) { return s + num(p.금액); }, 0), before = 0;
+    var sign = q.계약.서명 ? String(q.계약.서명.시각).slice(0, 10) : '', done = q.완공 && q.완공.확인 ? String(q.완공.시각).slice(0, 10) : c.완공일;
+    function plus(day, n) { if (!/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return ''; var d = new Date(day + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+    return list.map(function (x, i) {
+      var last = i === list.length - 1, 때 = String(x.때 || ''), amt = last ? t - before : Math.round(t * (Number(x.비율) || 0) / 100);
+      var got = Math.max(0, Math.min(amt, pot - before)), day = '', run = 0; before += amt;
+      if (got >= amt) pays.some(function (p) { run += num(p.금액); day = p.날짜; return run >= before; });
+      /* 잔금은 계약서 글대로 함께 확인한 날(아직이면 완공일)부터 7일 안 */
+      var due = /계약|착수|선금/.test(때) ? sign : /착공/.test(때) ? c.착공일 : last || /잔금|설치|완공/.test(때) ? plus(done, 7) : i === 0 ? sign : '';
+      return { 때: 때, 금액: amt, 받은금액: got, 남음: amt - got, 약속: due, 받은날: got >= amt ? day : '' };
+    });
   }
   var CT_CSS = '.ct{font-family:inherit;color:#2b2620;line-height:1.7;font-size:14.5px}.ct h2{font-size:21px;text-align:center;margin:0 0 4px;letter-spacing:.2em}.ct .sub{text-align:center;color:#8a7a66;font-size:12.5px;margin-bottom:14px}' +
     '.ct .who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}.ct .who div{border:1px solid #e6dccb;border-radius:10px;padding:8px 11px;background:#fffdf8}.ct .who b{display:block;font-size:12px;color:#8a7a66}' +
@@ -672,6 +688,9 @@
     setStep: function (qid, i, 상태) { var q = this.quote(qid); if (!q || !q.서명 || !q.제안 || !q.제안.공정[i]) return false; q.제안.공정[i].상태 = 상태; q.제안.공정[i].바뀐때 = now(); this.saveQuote(q); return true; },
     addLog: function (qid, 글, 공개) { var q = this.quote(qid); if (!q || !q.서명) return { ok: false, why: '맡긴(서명한) 주문에만 적습니다' }; if (!String(글 || '').trim()) return { ok: false, why: '오늘 한 일을 적어 주십시오' }; q.일지 = (q.일지 || []).concat([{ id: id(), 시각: now(), 글: String(글).trim(), 공개: !!공개 }]); this.saveQuote(q); return { ok: true }; },
     setLog: function (qid, lid, patch) { var q = this.quote(qid); if (!q) return; (q.일지 || []).forEach(function (x) { if (x.id === lid) for (var k in patch) x[k] = patch[k]; }); q.일지 = (q.일지 || []).filter(function (x) { return !x.빼기; }); this.saveQuote(q); },
+    payStages: payStages, livePays: livePays,
+    addPay: function (qid, 금액, 메모, 날짜, 표시) { var q = this.quote(qid); if (!q || !q.서명 || !(금액 > 0)) return { ok: false, why: '맡긴 주문에만 받은 돈을 적습니다' }; var p = { 날짜: 날짜 || today(0), 금액: 금액, 메모: 메모 || '' }; if (표시) p.표시 = true; q.입금 = (q.입금 || []).concat([p]); this.saveQuote(q); return { ok: true }; },
+    cancelPay: function (qid, i) { var q = this.quote(qid); if (!q || !(q.입금 || [])[i]) return { ok: false, why: '입금 줄을 찾을 수 없습니다' }; q.입금[i].취소 = now(); this.saveQuote(q); return { ok: true }; },
     contractView: contractView, contractDefault: contractDefault, contractOk: contractOk,
     /* 계약서 — 견적이 확정(q.서명)된 뒤에만. 초안일 때만 고친다(보낸 뒤엔 「초안으로 되돌리기」) */
     saveContract: function (qid, 조건) { var q = this.quote(qid); if (!q || !q.서명) return { ok: false, why: '손님이 견적을 확정한 뒤에 계약서를 만듭니다' }; if (q.계약 && q.계약.상태 !== '초안') return { ok: false, why: '보낸 계약서는 고칠 수 없습니다 — 먼저 초안으로 되돌리세요' }; q.계약 = { 조건: 조건, 상태: '초안' }; this.saveQuote(q); return { ok: true }; },
