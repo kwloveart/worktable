@@ -80,10 +80,14 @@
     }
 
     var rail = '<nav class="rail" aria-label="영역"><a class="mark" href="' + esc(homeHref) + '" title="' + esc(D.주인.작업대이름) + ' 처음으로"><img src="paw.svg" alt="" style="display:block;width:84%;height:84%"></a>' +
-      M.groups.filter(function (g) { return g.key !== 'me'; }).map(function (g) {
+      M.groups.filter(function (g) { return g.key !== 'me' && g.key !== 'record'; }).map(function (g) {
         return '<button type="button" data-g="' + esc(g.key) + '" class="' + (g === pick ? 'on' : '') + '" title="' + esc(g.title) + '">' + svg(g.icon || ICON_DEFAULT) + '<span>' + esc(g.short || g.title) + '</span></button>';
       }).join('') +
-      '<span class="sp"></span><a class="ri' + (cur === 'map' ? ' on' : '') + '" href="' + esc(mapHref) + '" title="작업대 지도 — 칸 전체">' + svg(MAP_ICON) + '<span>작업대 지도</span></a></nav>';
+      '<span class="sp"></span><a class="ri' + (cur === 'map' ? ' on' : '') + '" href="' + esc(mapHref) + '" title="작업대 지도 — 칸 전체">' + svg(MAP_ICON) + '<span>작업대 지도</span></a>' +
+      /* 맨 아래 — 병합 현황. 목록을 거치지 않고 바로 연다 */
+      M.groups.filter(function (g) { return g.key === 'record'; }).map(function (g) {
+        return g.cells.filter(open).map(function (c) { return '<a class="ri' + (c.slug === cur ? ' on' : '') + '" href="' + esc(c.href) + '" title="' + esc(c.what) + '">' + svg(g.icon || ICON_DEFAULT) + '<span>' + esc(c.label) + '</span></a>'; }).join('');
+      }).join('') + '</nav>';
     var panel = '<div class="panel"><a class="brand" href="' + esc(homeHref) + '"><b>' + esc(D.주인.작업대이름) + '</b><span>' + esc(D.주인.소개) + '</span></a>' +
       '<input type="search" id="find" placeholder="화면 찾기 (예: 시간, 날짜)" aria-label="화면 이름으로 찾기">' +
       '<h2 id="gtitle">' + esc(pick.title) + '</h2><div class="cells" id="cells">' + cellsHtml(pick, cur) + '</div>' +
